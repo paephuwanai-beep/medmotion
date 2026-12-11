@@ -2561,7 +2561,7 @@
             showSection('home-section');
 
             // =========================================================================
-            // KSMED PEDIATRIC MODULE (FULL CARD VIEW + DETERMINISTIC LOGIC MIXER)
+            // KSMED PEDIATRIC MODULE (CARD & TABLE VIEW SWITCHER + DETERMINISTIC LOGIC MIXER)
             // =========================================================================
             const ksmedSection = document.getElementById('ksmed-section');
             ksmedSection.innerHTML = `
@@ -2570,7 +2570,7 @@
                     <h2 class="text-2xl font-bold text-zinc-900 mt-2">คำนวณยาและสารน้ำเด็ก</h2>
                 </div>
 
-                <!-- Weight Input & Summary -->
+                <!-- Weight Input, View Mode Switcher & Summary -->
                 <div class="soft-card p-5 space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-indigo-600 mb-1.5"><i class="fa-solid fa-weight-scale mr-1"></i> 1. กรอกน้ำหนักผู้ป่วยเด็ก (kg)</label>
@@ -2581,6 +2581,22 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- View Switcher: Card vs Table -->
+                    <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-zinc-600">
+                            <i class="fa-solid fa-layer-group text-indigo-500 mr-1"></i> รูปแบบการแสดงรายการยาเด็ก
+                        </span>
+                        <div class="inline-flex rounded-full bg-slate-100 p-1 border border-slate-200/80">
+                            <button type="button" id="ksmed-view-card-btn" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-grip"></i> แบบ Card
+                            </button>
+                            <button type="button" id="ksmed-view-table-btn" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-600 hover:text-zinc-900 transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-table-list"></i> แบบตาราง
+                            </button>
+                        </div>
+                    </div>
+
                     <div>
                         <h3 class="text-xs font-bold text-indigo-600 mb-2"><i class="fa-solid fa-clipboard-list mr-1"></i> 2. สรุปขนาดยาทันที</h3>
                         <div id="summary-output" class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -2589,28 +2605,68 @@
                     </div>
                 </div>
 
-                <!-- Oral Drugs Card Grid (Full Width, No Horizontal Scroll, Selectable Cards) -->
+                <!-- Oral Drugs Section (Card Grid or Table View) -->
                 <div class="soft-card p-5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="text-base font-bold text-sky-700 flex items-center gap-2">
-                            <i class="fa-solid fa-pills"></i> ยาน้ำสำหรับเด็ก (เลือกแบบ Card ได้)
+                            <i class="fa-solid fa-pills"></i> ยาน้ำสำหรับเด็ก (<span id="oral-view-label">แบบ Card</span>)
                         </h3>
                         <span id="selected-oral-badge" class="hidden px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold">เลือกแล้ว 0 รายการ</span>
                     </div>
-                    <p class="text-xs text-zinc-500">แตะที่ Card ยาเพื่อเลือก/ไฮไลต์รายการที่ต้องการสั่งใช้ แสดงข้อมูลครบถ้วนไม่ต้องเลื่อนซ้ายขวา</p>
+                    <p class="text-xs text-zinc-500">แตะที่รายการยาเพื่อเลือก/ไฮไลต์รายการที่ต้องการสั่งใช้ สรุปยอดด้านบนอัตโนมัติ</p>
+                    
+                    <!-- Card View Container -->
                     <div id="oral-drug-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    
+                    <!-- Table View Container -->
+                    <div id="oral-drug-table-wrapper" class="hidden overflow-x-auto rounded-2xl border border-slate-200/80 bg-white">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-sky-50 text-sky-900 border-b border-sky-100">
+                                    <th class="p-2.5 text-center w-10">เลือก</th>
+                                    <th class="p-2.5 font-bold">ชื่อยา / ความแรง</th>
+                                    <th class="p-2.5 font-bold">ขนาดแนะนำ</th>
+                                    <th class="p-2.5 font-bold bg-sky-100/60 text-sky-950">ขนาด (mg)</th>
+                                    <th class="p-2.5 font-bold bg-emerald-50 text-emerald-900">ปริมาณที่ใช้ (ml)</th>
+                                    <th class="p-2.5 font-bold">วิธีบริหารยา</th>
+                                    <th class="p-2.5 font-bold text-rose-700">ข้อห้ามใช้</th>
+                                </tr>
+                            </thead>
+                            <tbody id="oral-drug-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <!-- IV Drugs Card Grid (Full Width, No Horizontal Scroll, Selectable Cards) -->
+                <!-- IV Drugs Section (Card Grid or Table View) -->
                 <div class="soft-card p-5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="text-base font-bold text-cyan-700 flex items-center gap-2">
-                            <i class="fa-solid fa-syringe"></i> ยาฉีดสำหรับเด็ก (เลือกแบบ Card ได้)
+                            <i class="fa-solid fa-syringe"></i> ยาฉีดสำหรับเด็ก (<span id="iv-view-label">แบบ Card</span>)
                         </h3>
                         <span id="selected-iv-badge" class="hidden px-3 py-1 rounded-full bg-cyan-100 text-cyan-800 text-[11px] font-bold">เลือกแล้ว 0 รายการ</span>
                     </div>
-                    <p class="text-xs text-zinc-500">แตะที่ Card ยาเพื่อเลือก/ไฮไลต์รายการที่ต้องการสั่งใช้ แสดงข้อมูลครบถ้วนไม่ต้องเลื่อนซ้ายขวา</p>
+                    <p class="text-xs text-zinc-500">แตะที่รายการยาเพื่อเลือก/ไฮไลต์รายการที่ต้องการสั่งใช้ สรุปยอดด้านบนอัตโนมัติ</p>
+                    
+                    <!-- Card View Container -->
                     <div id="iv-drug-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    
+                    <!-- Table View Container -->
+                    <div id="iv-drug-table-wrapper" class="hidden overflow-x-auto rounded-2xl border border-slate-200/80 bg-white">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-cyan-50 text-cyan-900 border-b border-cyan-100">
+                                    <th class="p-2.5 text-center w-10">เลือก</th>
+                                    <th class="p-2.5 font-bold">ชื่อยา / ความแรง</th>
+                                    <th class="p-2.5 font-bold">ขนาดแนะนำ</th>
+                                    <th class="p-2.5 font-bold bg-cyan-100/60 text-cyan-950">ขนาด (mg)</th>
+                                    <th class="p-2.5 font-bold bg-indigo-50 text-indigo-900">ปริมาณที่ใช้ (ml)</th>
+                                    <th class="p-2.5 font-bold">วิธีบริหารยา</th>
+                                    <th class="p-2.5 font-bold text-rose-700">ข้อห้ามใช้</th>
+                                </tr>
+                            </thead>
+                            <tbody id="iv-drug-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <!-- Maintenance Fluid -->
@@ -2767,10 +2823,133 @@
             const ivStockFluidOptions = ["0.9% NaCl", "0.45% NaCl", "5% D/W", "10% D/W", "5% D/NSS", "5% D/N/2", "5% D/N/3", "5% D/N/4", "5% D/N/5", "10% D/N/4", "10% D/N/5", "LRS", "Acetar"];
 
             let currentWeight = null;
+            let ksmedViewMode = 'card'; // 'card' | 'table'
             let symptomImageBase64 = null;
             let drugImageBase64 = null;
             const selectedOralSet = new Set();
             const selectedIvSet = new Set();
+
+            function setKsmedViewMode(mode) {
+                ksmedViewMode = mode;
+                const cardBtn = document.getElementById('ksmed-view-card-btn');
+                const tableBtn = document.getElementById('ksmed-view-table-btn');
+                const oralCards = document.getElementById('oral-drug-cards');
+                const oralTable = document.getElementById('oral-drug-table-wrapper');
+                const ivCards = document.getElementById('iv-drug-cards');
+                const ivTable = document.getElementById('iv-drug-table-wrapper');
+                const oralLabel = document.getElementById('oral-view-label');
+                const ivLabel = document.getElementById('iv-view-label');
+
+                if (mode === 'card') {
+                    cardBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all flex items-center gap-1.5';
+                    tableBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-600 hover:text-zinc-900 transition-all flex items-center gap-1.5';
+                    oralCards.classList.remove('hidden');
+                    oralTable.classList.add('hidden');
+                    ivCards.classList.remove('hidden');
+                    ivTable.classList.add('hidden');
+                    if (oralLabel) oralLabel.textContent = 'แบบ Card';
+                    if (ivLabel) ivLabel.textContent = 'แบบ Card';
+                } else {
+                    tableBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all flex items-center gap-1.5';
+                    cardBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-600 hover:text-zinc-900 transition-all flex items-center gap-1.5';
+                    oralCards.classList.add('hidden');
+                    oralTable.classList.remove('hidden');
+                    ivCards.classList.add('hidden');
+                    ivTable.classList.remove('hidden');
+                    if (oralLabel) oralLabel.textContent = 'แบบตาราง';
+                    if (ivLabel) ivLabel.textContent = 'แบบตาราง';
+                }
+            }
+
+            function syncOralSelectionVisual(index) {
+                const isSelected = selectedOralSet.has(index);
+                // Sync Card
+                const card = document.getElementById(`oral-card-${index}`);
+                const checkEl = document.getElementById(`oral-check-${index}`);
+                if (card && checkEl) {
+                    if (isSelected) {
+                        card.classList.remove('border-slate-100', 'bg-white/95');
+                        card.classList.add('border-sky-500', 'bg-sky-50/40', 'ring-2', 'ring-sky-200');
+                        checkEl.classList.remove('border-slate-200');
+                        checkEl.classList.add('bg-sky-500', 'border-sky-500');
+                    } else {
+                        card.classList.remove('border-sky-500', 'bg-sky-50/40', 'ring-2', 'ring-sky-200');
+                        card.classList.add('border-slate-100', 'bg-white/95');
+                        checkEl.classList.remove('bg-sky-500', 'border-sky-500');
+                        checkEl.classList.add('border-slate-200');
+                    }
+                }
+                // Sync Table Row
+                const row = document.getElementById(`oral-row-${index}`);
+                const rowCheck = document.getElementById(`oral-row-check-${index}`);
+                if (row && rowCheck) {
+                    if (isSelected) {
+                        row.classList.add('bg-sky-50/80');
+                        rowCheck.classList.remove('border-slate-300', 'bg-white');
+                        rowCheck.classList.add('bg-sky-500', 'border-sky-500', 'text-white');
+                    } else {
+                        row.classList.remove('bg-sky-50/80');
+                        rowCheck.classList.remove('bg-sky-500', 'border-sky-500', 'text-white');
+                        rowCheck.classList.add('border-slate-300', 'bg-white');
+                    }
+                }
+            }
+
+            function syncIvSelectionVisual(index) {
+                const isSelected = selectedIvSet.has(index);
+                // Sync Card
+                const card = document.getElementById(`iv-card-${index}`);
+                const checkEl = document.getElementById(`iv-check-${index}`);
+                if (card && checkEl) {
+                    if (isSelected) {
+                        card.classList.remove('border-slate-100', 'bg-white/95');
+                        card.classList.add('border-cyan-500', 'bg-cyan-50/40', 'ring-2', 'ring-cyan-200');
+                        checkEl.classList.remove('border-slate-200');
+                        checkEl.classList.add('bg-cyan-600', 'border-cyan-600');
+                    } else {
+                        card.classList.remove('border-cyan-500', 'bg-cyan-50/40', 'ring-2', 'ring-cyan-200');
+                        card.classList.add('border-slate-100', 'bg-white/95');
+                        checkEl.classList.remove('bg-cyan-600', 'border-cyan-600');
+                        checkEl.classList.add('border-slate-200');
+                    }
+                }
+                // Sync Table Row
+                const row = document.getElementById(`iv-row-${index}`);
+                const rowCheck = document.getElementById(`iv-row-check-${index}`);
+                if (row && rowCheck) {
+                    if (isSelected) {
+                        row.classList.add('bg-cyan-50/80');
+                        rowCheck.classList.remove('border-slate-300', 'bg-white');
+                        rowCheck.classList.add('bg-cyan-600', 'border-cyan-600', 'text-white');
+                    } else {
+                        row.classList.remove('bg-cyan-50/80');
+                        rowCheck.classList.remove('bg-cyan-600', 'border-cyan-600', 'text-white');
+                        rowCheck.classList.add('border-slate-300', 'bg-white');
+                    }
+                }
+            }
+
+            function toggleOralSelection(index) {
+                if (selectedOralSet.has(index)) {
+                    selectedOralSet.delete(index);
+                } else {
+                    selectedOralSet.add(index);
+                }
+                syncOralSelectionVisual(index);
+                updateSelectionBadges();
+                updateSummary(currentWeight);
+            }
+
+            function toggleIvSelection(index) {
+                if (selectedIvSet.has(index)) {
+                    selectedIvSet.delete(index);
+                } else {
+                    selectedIvSet.add(index);
+                }
+                syncIvSelectionVisual(index);
+                updateSelectionBadges();
+                updateSummary(currentWeight);
+            }
 
             function updateSelectionBadges() {
                 const oralBadge = document.getElementById('selected-oral-badge');
@@ -2793,17 +2972,21 @@
                 }
             }
 
-            function populateOralDrugCards() {
-                const container = document.getElementById('oral-drug-cards');
-                if (!container) return;
-                container.innerHTML = '';
+            function populateOralDrugViews() {
+                const cardContainer = document.getElementById('oral-drug-cards');
+                const tableBody = document.getElementById('oral-drug-table-body');
+                if (!cardContainer || !tableBody) return;
+                cardContainer.innerHTML = '';
+                tableBody.innerHTML = '';
+
                 oralDrugs.forEach((drug, index) => {
-                    const card = document.createElement('div');
-                    card.id = `oral-card-${index}`;
-                    card.className = 'cursor-pointer rounded-2xl p-4 bg-white/95 border-2 border-slate-100 hover:border-sky-300 shadow-xs transition-all space-y-2.5';
                     let doseTextDisplay = drug.doseText + (drug.name.includes('Clavulanic') ? ' *คิดตาม Amoxicillin' : '');
                     let concDisplay = (drug.concentrationMg && drug.concentrationMl) ? `${drug.concentrationMg} mg / ${drug.concentrationMl} ml` : 'สูตรรวม';
 
+                    // 1. Card View Item
+                    const card = document.createElement('div');
+                    card.id = `oral-card-${index}`;
+                    card.className = 'cursor-pointer rounded-2xl p-4 bg-white/95 border-2 border-slate-100 hover:border-sky-300 shadow-xs transition-all space-y-2.5';
                     card.innerHTML = `
                         <div class="flex items-start justify-between gap-2">
                             <div>
@@ -2832,40 +3015,52 @@
                             <p class="text-rose-600 font-medium"><strong>ข้อห้ามใช้:</strong> ${drug.contraindication}</p>
                         </div>
                     `;
+                    card.addEventListener('click', () => toggleOralSelection(index));
+                    cardContainer.appendChild(card);
 
-                    card.addEventListener('click', () => {
-                        const checkEl = document.getElementById(`oral-check-${index}`);
-                        if (selectedOralSet.has(index)) {
-                            selectedOralSet.delete(index);
-                            card.classList.remove('border-sky-500', 'bg-sky-50/40', 'ring-2', 'ring-sky-200');
-                            card.classList.add('border-slate-100', 'bg-white/95');
-                            checkEl.classList.remove('bg-sky-500', 'border-sky-500');
-                            checkEl.classList.add('border-slate-200');
-                        } else {
-                            selectedOralSet.add(index);
-                            card.classList.remove('border-slate-100', 'bg-white/95');
-                            card.classList.add('border-sky-500', 'bg-sky-50/40', 'ring-2', 'ring-sky-200');
-                            checkEl.classList.remove('border-slate-200');
-                            checkEl.classList.add('bg-sky-500', 'border-sky-500');
-                        }
-                        updateSelectionBadges();
-                        updateSummary(currentWeight);
-                    });
-
-                    container.appendChild(card);
+                    // 2. Table View Row
+                    const tr = document.createElement('tr');
+                    tr.id = `oral-row-${index}`;
+                    tr.className = 'cursor-pointer hover:bg-sky-50/40 transition-colors';
+                    tr.innerHTML = `
+                        <td class="p-2.5 text-center">
+                            <div id="oral-row-check-${index}" class="w-5 h-5 mx-auto rounded-md border border-slate-300 bg-white flex items-center justify-center text-[10px] text-transparent transition-colors">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                        </td>
+                        <td class="p-2.5">
+                            <div class="font-bold text-zinc-900 whitespace-nowrap">${drug.name}</div>
+                            <div class="text-[10px] text-sky-700 font-semibold">${concDisplay}</div>
+                            <div class="text-[10px] text-zinc-400">${drug.indication}</div>
+                        </td>
+                        <td class="p-2.5 whitespace-nowrap">
+                            <div class="font-medium text-zinc-700">${doseTextDisplay}</div>
+                            <div class="text-[10px] text-zinc-500">ช่วง: <span id="tbl-dose-range-output-${index}" class="font-semibold">-</span></div>
+                        </td>
+                        <td id="tbl-mg-output-${index}" class="p-2.5 font-bold text-sky-900 bg-sky-50/40 whitespace-nowrap">-</td>
+                        <td id="tbl-ml-output-${index}" class="p-2.5 font-bold text-emerald-900 bg-emerald-50/40 whitespace-nowrap">-</td>
+                        <td class="p-2.5 text-zinc-600 min-w-[140px]">${drug.adminTime}</td>
+                        <td class="p-2.5 text-rose-600 min-w-[150px]">${drug.contraindication}</td>
+                    `;
+                    tr.addEventListener('click', () => toggleOralSelection(index));
+                    tableBody.appendChild(tr);
                 });
             }
 
-            function populateIvDrugCards() {
-                const container = document.getElementById('iv-drug-cards');
-                if (!container) return;
-                container.innerHTML = '';
+            function populateIvDrugViews() {
+                const cardContainer = document.getElementById('iv-drug-cards');
+                const tableBody = document.getElementById('iv-drug-table-body');
+                if (!cardContainer || !tableBody) return;
+                cardContainer.innerHTML = '';
+                tableBody.innerHTML = '';
+
                 ivDrugs.forEach((drug, index) => {
+                    let concDisplay = `${drug.concentrationMg} mg / ${drug.concentrationMl} ml`;
+
+                    // 1. Card View Item
                     const card = document.createElement('div');
                     card.id = `iv-card-${index}`;
                     card.className = 'cursor-pointer rounded-2xl p-4 bg-white/95 border-2 border-slate-100 hover:border-cyan-300 shadow-xs transition-all space-y-2.5';
-                    let concDisplay = `${drug.concentrationMg} mg / ${drug.concentrationMl} ml`;
-
                     card.innerHTML = `
                         <div class="flex items-start justify-between gap-2">
                             <div>
@@ -2894,27 +3089,32 @@
                             <p class="text-rose-600 font-medium"><strong>ข้อห้ามใช้:</strong> ${drug.contraindication}</p>
                         </div>
                     `;
+                    card.addEventListener('click', () => toggleIvSelection(index));
+                    cardContainer.appendChild(card);
 
-                    card.addEventListener('click', () => {
-                        const checkEl = document.getElementById(`iv-check-${index}`);
-                        if (selectedIvSet.has(index)) {
-                            selectedIvSet.delete(index);
-                            card.classList.remove('border-cyan-500', 'bg-cyan-50/40', 'ring-2', 'ring-cyan-200');
-                            card.classList.add('border-slate-100', 'bg-white/95');
-                            checkEl.classList.remove('bg-cyan-600', 'border-cyan-600');
-                            checkEl.classList.add('border-slate-200');
-                        } else {
-                            selectedIvSet.add(index);
-                            card.classList.remove('border-slate-100', 'bg-white/95');
-                            card.classList.add('border-cyan-500', 'bg-cyan-50/40', 'ring-2', 'ring-cyan-200');
-                            checkEl.classList.remove('border-slate-200');
-                            checkEl.classList.add('bg-cyan-600', 'border-cyan-600');
-                        }
-                        updateSelectionBadges();
-                        updateSummary(currentWeight);
-                    });
-
-                    container.appendChild(card);
+                    // 2. Table View Row
+                    const tr = document.createElement('tr');
+                    tr.id = `iv-row-${index}`;
+                    tr.className = 'cursor-pointer hover:bg-cyan-50/40 transition-colors';
+                    tr.innerHTML = `
+                        <td class="p-2.5 text-center">
+                            <div id="iv-row-check-${index}" class="w-5 h-5 mx-auto rounded-md border border-slate-300 bg-white flex items-center justify-center text-[10px] text-transparent transition-colors">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                        </td>
+                        <td class="p-2.5">
+                            <div class="font-bold text-zinc-900 whitespace-nowrap">${drug.name}</div>
+                            <div class="text-[10px] text-cyan-700 font-semibold">${concDisplay}</div>
+                            <div class="text-[10px] text-zinc-400">${drug.indication}</div>
+                        </td>
+                        <td class="p-2.5 font-medium text-zinc-700 whitespace-nowrap">${drug.doseText}</td>
+                        <td id="tbl-iv-mg-output-${index}" class="p-2.5 font-bold text-cyan-900 bg-cyan-50/40 whitespace-nowrap">-</td>
+                        <td id="tbl-iv-ml-output-${index}" class="p-2.5 font-bold text-indigo-900 bg-indigo-50/40 whitespace-nowrap">-</td>
+                        <td class="p-2.5 text-zinc-600 min-w-[140px]">${drug.adminTime}</td>
+                        <td class="p-2.5 text-rose-600 min-w-[150px]">${drug.contraindication}</td>
+                    `;
+                    tr.addEventListener('click', () => toggleIvSelection(index));
+                    tableBody.appendChild(tr);
                 });
             }
 
@@ -2941,48 +3141,76 @@
                     const doseRangeOutput = document.getElementById(`dose-range-output-${index}`);
                     const mgOutput = document.getElementById(`mg-output-${index}`);
                     const mlOutput = document.getElementById(`ml-output-${index}`);
+                    const tblDoseRange = document.getElementById(`tbl-dose-range-output-${index}`);
+                    const tblMg = document.getElementById(`tbl-mg-output-${index}`);
+                    const tblMl = document.getElementById(`tbl-ml-output-${index}`);
+
                     if (!doseRangeOutput || !mgOutput || !mlOutput) return;
                     if (drug.dosePerKg === null) {
-                        doseRangeOutput.textContent = 'N/A'; mgOutput.textContent = '-'; mlOutput.textContent = '-'; return;
+                        doseRangeOutput.textContent = 'N/A'; mgOutput.textContent = '-'; mlOutput.textContent = '-';
+                        if (tblDoseRange) tblDoseRange.textContent = 'N/A';
+                        if (tblMg) tblMg.textContent = '-';
+                        if (tblMl) tblMl.textContent = '-';
+                        return;
                     }
                     const minMg = currentWeight * drug.minDosePerKg;
                     const maxMg = currentWeight * drug.maxDosePerKg;
-                    doseRangeOutput.textContent = `${minMg.toFixed(2)} - ${maxMg.toFixed(2)} mg`;
+                    const rangeText = `${minMg.toFixed(2)} - ${maxMg.toFixed(2)} mg`;
+                    doseRangeOutput.textContent = rangeText;
+                    if (tblDoseRange) tblDoseRange.textContent = rangeText;
+
                     const totalMgDose = currentWeight * drug.dosePerKg;
-                    mgOutput.textContent = `${totalMgDose.toFixed(2)} mg`;
+                    const mgText = `${totalMgDose.toFixed(2)} mg`;
+                    mgOutput.textContent = mgText;
+                    if (tblMg) tblMg.textContent = mgText;
+
                     if (drug.concentrationMg && drug.concentrationMl) {
                         const volumeMl = (totalMgDose / drug.concentrationMg) * drug.concentrationMl;
-                        mlOutput.innerHTML = `<span class="text-sm font-extrabold">${volumeMl.toFixed(2)} ml</span> <span class="text-[11px] text-zinc-500">(${(volumeMl / 5).toFixed(2)} ช้อนชา)</span>`;
-                    } else { mlOutput.textContent = 'N/A'; }
+                        const mlHtml = `<span class="text-sm font-extrabold">${volumeMl.toFixed(2)} ml</span> <span class="text-[11px] text-zinc-500">(${(volumeMl / 5).toFixed(2)} ช้อนชา)</span>`;
+                        mlOutput.innerHTML = mlHtml;
+                        if (tblMl) tblMl.innerHTML = mlHtml;
+                    } else {
+                        mlOutput.textContent = 'N/A';
+                        if (tblMl) tblMl.textContent = 'N/A';
+                    }
                 });
                 ivDrugs.forEach((drug, index) => {
                     const mgOutput = document.getElementById(`iv-mg-output-${index}`);
                     const mlOutput = document.getElementById(`iv-ml-output-${index}`);
+                    const tblMg = document.getElementById(`tbl-iv-mg-output-${index}`);
+                    const tblMl = document.getElementById(`tbl-iv-ml-output-${index}`);
+
                     if (!mgOutput || !mlOutput) return;
                     const totalMgDose = currentWeight * drug.dosePerKg;
-                    mgOutput.textContent = `${totalMgDose.toFixed(2)} mg${drug.doseType === 'day' ? '/วัน' : '/dose'}`;
+                    const mgText = `${totalMgDose.toFixed(2)} mg${drug.doseType === 'day' ? '/วัน' : '/dose'}`;
+                    mgOutput.textContent = mgText;
+                    if (tblMg) tblMg.textContent = mgText;
+
                     if (drug.concentrationMg && drug.concentrationMl) {
                         const volumeMl = (totalMgDose / drug.concentrationMg) * drug.concentrationMl;
-                        mlOutput.textContent = `${volumeMl.toFixed(2)} ml`;
-                    } else { mlOutput.textContent = 'N/A'; }
+                        const mlText = `${volumeMl.toFixed(2)} ml`;
+                        mlOutput.textContent = mlText;
+                        if (tblMl) tblMl.textContent = mlText;
+                    } else {
+                        mlOutput.textContent = 'N/A';
+                        if (tblMl) tblMl.textContent = 'N/A';
+                    }
                 });
                 updateSummary(currentWeight);
             }
 
             function resetAllCalculations() {
                 oralDrugs.forEach((_, index) => {
-                    const range = document.getElementById(`dose-range-output-${index}`);
-                    const mg = document.getElementById(`mg-output-${index}`);
-                    const ml = document.getElementById(`ml-output-${index}`);
-                    if (range) range.textContent = '-';
-                    if (mg) mg.textContent = '-';
-                    if (ml) ml.textContent = '-';
+                    ['dose-range-output-', 'mg-output-', 'ml-output-', 'tbl-dose-range-output-', 'tbl-mg-output-', 'tbl-ml-output-'].forEach(prefix => {
+                        const el = document.getElementById(`${prefix}${index}`);
+                        if (el) el.textContent = '-';
+                    });
                 });
                 ivDrugs.forEach((_, index) => {
-                    const mg = document.getElementById(`iv-mg-output-${index}`);
-                    const ml = document.getElementById(`iv-ml-output-${index}`);
-                    if (mg) mg.textContent = '-';
-                    if (ml) ml.textContent = '-';
+                    ['iv-mg-output-', 'iv-ml-output-', 'tbl-iv-mg-output-', 'tbl-iv-ml-output-'].forEach(prefix => {
+                        const el = document.getElementById(`${prefix}${index}`);
+                        if (el) el.textContent = '-';
+                    });
                 });
                 updateSummary(null);
             }
@@ -2997,7 +3225,7 @@
                 let summaryHTML = '';
                 const hasSelection = (selectedOralSet.size > 0 || selectedIvSet.size > 0);
                 if (hasSelection) {
-                    summaryHTML += `<p class="text-[11px] font-bold text-indigo-600 mb-1">แสดงเฉพาะรายการ Card ที่คุณเลือก (${selectedOralSet.size + selectedIvSet.size} รายการ):</p>`;
+                    summaryHTML += `<p class="text-[11px] font-bold text-indigo-600 mb-1">แสดงเฉพาะรายการที่เลือก (${selectedOralSet.size + selectedIvSet.size} รายการ):</p>`;
                 }
 
                 oralDrugs.forEach((drug, index) => {
@@ -3053,7 +3281,6 @@
 
             // --- DETERMINISTIC LOGIC FLUID MIXER (NO AI REQUIRED) ---
             function parseStockFluidComposition(stockName) {
-                // Returns { dextrosePct, naclPct, label }
                 const map = {
                     "0.9% NaCl":  { d: 0,  n: 0.9,    label: "0.9% NaCl (NSS)" },
                     "0.45% NaCl": { d: 0,  n: 0.45,   label: "0.45% NaCl (NSS/2)" },
@@ -3099,15 +3326,13 @@
                     return;
                 }
 
-                const V_total = parseFloat(volumeStr); // ml
+                const V_total = parseFloat(volumeStr);
                 const targetInfo = parseDesiredTypeComposition(desiredType);
                 const stockInfo = parseStockFluidComposition(stockFluidName);
 
-                // Required grams of Dextrose and NaCl in V_total
                 const reqDextroseGrams = (desiredPct / 100) * V_total;
                 const reqNaclGrams = (targetInfo.n / 100) * V_total;
 
-                // Case A: Exact match with stock fluid
                 if (Math.abs(desiredPct - stockInfo.d) < 0.01 && Math.abs(targetInfo.n - stockInfo.n) < 0.01) {
                     resultContainer.innerHTML = `
                         <div class="space-y-2.5">
@@ -3126,9 +3351,7 @@
                     return;
                 }
 
-                // Case B: Stock fluid has HIGHER Dextrose than desired (cannot dilute dextrose down without adding water/non-dextrose fluid)
                 if (stockInfo.d > desiredPct + 0.01 && stockInfo.n === 0 && targetInfo.n === 0) {
-                    // Diluting e.g. 10% D/W down to 7.5% D/W with SWI
                     const vStock = (desiredPct / stockInfo.d) * V_total;
                     const vSwi = V_total - vStock;
                     resultContainer.innerHTML = `
@@ -3152,16 +3375,9 @@
                     return;
                 }
 
-                // Standard Clinical Hospital Compounding using Stock Fluid + 50% Glucose (0.5 g/ml) + 3% NaCl (0.03 g/ml) or SWI
-                // Let's solve two clean clinical methods:
-                // Method 1 (Direct Addition / Remove-and-Replace using 50% D/W and 3% NaCl if electrolyte adjustment needed)
-                // If stock NaCl % == target NaCl % (e.g., 5% D/NSS -> 10% D/NSS, or 0.9% NaCl -> 5% D/NSS, or 5% D/N/2 -> 10% D/N/2):
                 const sameElectrolyte = Math.abs(targetInfo.n - stockInfo.n) < 0.015;
 
                 if (sameElectrolyte && desiredPct > stockInfo.d) {
-                    // Using 50% Dextrose (0.5 g/ml):
-                    // Mass balance: V_stock * (stockInfo.d / 100) + V_50dw * 0.50 = V_total * (desiredPct / 100)
-                    // where V_stock + V_50dw = V_total  =>  V_50dw * (0.50 - stockInfo.d/100) = V_total * (desiredPct - stockInfo.d) / 100
                     const denom = 50 - stockInfo.d;
                     const v50dw = (V_total * (desiredPct - stockInfo.d)) / denom;
                     const vStock = V_total - v50dw;
@@ -3192,16 +3408,7 @@
                     return;
                 }
 
-                // General Exact 3-Component Algebraic Solution:
-                // Use Stock Fluid (V_stock) + 50% Glucose (V_50dw) + [3% NaCl (V_3nacl) if target NaCl > stock NaCl, OR SWI (V_swi) if target NaCl < stock NaCl]
                 if (targetInfo.n >= stockInfo.n) {
-                    // Solve:
-                    // (1) V_stock + V_50dw + V_3nacl = V_total
-                    // (2) (stockInfo.d/100)*V_stock + 0.50*V_50dw = reqDextroseGrams
-                    // (3) (stockInfo.n/100)*V_stock + 0.03*V_3nacl = reqNaclGrams
-                    // Express V_50dw and V_3nacl in terms of V_stock:
-                    // V_50dw = (reqDextroseGrams - (stockInfo.d/100)*V_stock) / 0.50
-                    // V_3nacl = (reqNaclGrams - (stockInfo.n/100)*V_stock) / 0.03
                     const c0 = (reqDextroseGrams / 0.50) + (reqNaclGrams / 0.03);
                     const c1 = 1 - (stockInfo.d / 50) - (stockInfo.n / 3);
                     const vStock = (V_total - c0) / c1;
@@ -3240,10 +3447,6 @@
                     }
                 }
 
-                // Case where target NaCl < stock NaCl (diluting with SWI + 50% Glucose)
-                // (1) V_stock + V_50dw + V_swi = V_total
-                // (2) (stockInfo.n/100)*V_stock = reqNaclGrams  =>  V_stock = (reqNaclGrams * 100) / stockInfo.n
-                // (3) (stockInfo.d/100)*V_stock + 0.50*V_50dw = reqDextroseGrams
                 if (stockInfo.n > 0) {
                     const vStock = (reqNaclGrams * 100) / stockInfo.n;
                     const v50dw = (reqDextroseGrams - (stockInfo.d / 100) * vStock) / 0.50;
@@ -3280,7 +3483,6 @@
                     }
                 }
 
-                // Fallback warning if combination is physically impossible (e.g., stock has too much dextrose to lower without losing required NaCl)
                 resultContainer.innerHTML = `
                     <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1">
                         <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> ไม่สามารถผสมจากสารน้ำตั้งต้นที่เลือกได้โดยตรง</p>
@@ -3401,8 +3603,8 @@
             function clearAllData() {
                 selectedOralSet.clear();
                 selectedIvSet.clear();
-                populateOralDrugCards();
-                populateIvDrugCards();
+                populateOralDrugViews();
+                populateIvDrugViews();
                 updateSelectionBadges();
 
                 masterWeightUpdate('');
@@ -3417,9 +3619,12 @@
                 document.getElementById('ai-mix-result').innerHTML = 'ผลการคำนวณจะแสดงที่นี่...';
             }
 
-            populateOralDrugCards();
-            populateIvDrugCards();
+            populateOralDrugViews();
+            populateIvDrugViews();
             populateFluidMixerDropdowns();
+
+            document.getElementById('ksmed-view-card-btn')?.addEventListener('click', () => setKsmedViewMode('card'));
+            document.getElementById('ksmed-view-table-btn')?.addEventListener('click', () => setKsmedViewMode('table'));
 
             document.getElementById('main-weight-input')?.addEventListener('input', (e) => masterWeightUpdate(e.target.value));
             document.getElementById('fluid-weight')?.addEventListener('input', (e) => masterWeightUpdate(e.target.value));
