@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>medADMIN - AI Clinical Assistant by IPD3KSH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(155deg, #e7f6f8 0%, #f4f7fb 40%, #fef4ea 75%, #e5f6ec 100%);
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --accent-purple: #a78bfa;
+            --accent-indigo: #6366f1;
+            --dark-pill: #14151a;
+        }
+
+        * {
+            font-family: 'Google Sans', 'Kanit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: #18181b;
+            min-height: 100vh;
+            padding-bottom: 110px;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Orbs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            z-index: -1;
+            opacity: 0.65;
+            animation: orbDrift 14s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 280px; height: 280px; background: #bae6fd; top: -60px; left: -60px; }
+        .orb-2 { width: 300px; height: 300px; background: #fed7aa; top: 20%; right: -80px; animation-delay: -4s; }
+        .orb-3 { width: 320px; height: 320px; background: #bbf7d0; bottom: -80px; left: 10%; animation-delay: -8s; }
+
+        @keyframes orbDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(25px, 35px) scale(1.12); }
+        }
+
+        /* Glassmorphism Cards */
+        .soft-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid var(--glass-border);
+            border-radius: 32px;
+            box-shadow: 0 18px 40px -12px rgba(31, 41, 55, 0.06);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+        }
+
+        .interactive-card:active {
+            transform: scale(0.97);
+        }
+
+        .interactive-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 22px 45px -12px rgba(99, 102, 241, 0.14);
+        }
+
+        /* 3D AI Bot Mascot (Matching Reference Image) */
+        .bot-wrapper {
+            position: relative;
+            width: 116px;
+            height: 116px;
+            margin: 0 auto;
+            animation: botFloat 3.8s ease-in-out infinite;
+        }
+
+        @keyframes botFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-9px) rotate(1.5deg); }
+        }
+
+        .bot-aura {
+            position: absolute;
+            inset: 6px;
+            border-radius: 36px;
+            background: linear-gradient(135deg, #22d3ee, #818cf8, #c084fc);
+            filter: blur(14px);
+            opacity: 0.7;
+            animation: auraPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes auraPulse {
+            0%, 100% { transform: scale(0.95); opacity: 0.6; }
+            50% { transform: scale(1.08); opacity: 0.9; }
+        }
+
+        .bot-head {
+            position: relative;
+            width: 100px;
+            height: 92px;
+            margin: 12px auto 0;
+            background: linear-gradient(145deg, #ffffff 0%, #e0f2fe 55%, #ede9fe 100%);
+            border-radius: 34px;
+            box-shadow: 
+                0 14px 28px rgba(79, 70, 229, 0.22),
+                inset 0 4px 8px rgba(255, 255, 255, 1),
+                inset 0 -4px 10px rgba(139, 92, 246, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255,255,255,0.9);
+        }
+
+        /* Speech bubble tail on bot */
+        .bot-head::after {
+            content: '';
+            position: absolute;
+            bottom: -7px;
+            left: 34px;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #e0f2fe, #ddd6fe);
+            transform: rotate(45deg);
+            border-radius: 4px;
+            z-index: -1;
+        }
+
+        .bot-visor {
+            width: 74px;
+            height: 54px;
+            background: linear-gradient(180deg, #090d16 0%, #172033 100%);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8), 0 0 0 2.5px #38bdf8;
+        }
+
+        .bot-eye {
+            width: 11px;
+            height: 19px;
+            background: #e0f7fa;
+            border-radius: 99px;
+            box-shadow: 0 0 12px #38bdf8, 0 0 4px #ffffff;
+            animation: eyeBlink 4.5s infinite;
+        }
+
+        @keyframes eyeBlink {
+            0%, 46%, 50%, 94%, 100% { transform: scaleY(1); }
+            48%, 96% { transform: scaleY(0.1); }
+        }
+
+        .bot-plus {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, #5eead4 0%, #38bdf8 50%, #818cf8 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 18px;
+            box-shadow: 0 6px 14px rgba(56, 189, 248, 0.45), inset 0 2px 4px rgba(255,255,255,0.7);
+            border: 2px solid #ffffff;
+            animation: plusPop 3.8s ease-in-out infinite;
+        }
+
+        @keyframes plusPop {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.08) rotate(8deg); }
+        }
+
+        /* Section Transitions */
+        .main-section {
+            display: none;
+            opacity: 0;
+        }
+        .main-section.active {
+            display: block;
+            animation: sectionEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes sectionEnter {
+            from { opacity: 0; transform: translateY(16px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Floating Bottom Dock (Matching Reference Image) */
+        .bottom-dock-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            width: calc(100% - 32px);
+            max-width: 420px;
+        }
+
+        .bottom-dock {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1.5px solid rgba(255, 255, 255, 1);
+            border-radius: 999px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.14);
+        }
+
+        .dock-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-size: 18px;
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .dock-btn:hover {
+            color: #18181b;
+            background: rgba(241, 245, 249, 0.8);
+        }
+
+        .dock-btn.active {
+            background: var(--dark-pill);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(20, 21, 26, 0.28);
+        }
+
+        /* Center Purple AI/KSMED Button */
+        .dock-btn-center {
+            width: 54px;
+            height: 54px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #c4b5fd 0%, #8b5cf6 100%);
+            color: #ffffff;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 24px rgba(139, 92, 246, 0.42);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .dock-btn-center:hover, .dock-btn-center.active {
+            transform: translateY(-4px) scale(1.06);
+            box-shadow: 0 14px 28px rgba(139, 92, 246, 0.55);
+            background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+        }
+
+        /* Custom Inputs */
+        .pill-input {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 12px 16px;
+            transition: all 0.2s ease;
+        }
+        .pill-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
+            background: #ffffff;
+        }
+
+        /* Semi-circle Gauge Animation */
+        .gauge-arc {
+            stroke-dasharray: 251;
+            stroke-dashoffset: 45;
+            transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 99px; }
+
+        /* Loader */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #8b5cf6;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            animation: spin 0.9s linear infinite;
+            margin: 16px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .highlight-red { color: #dc2626; font-weight: 600; }
+
+        .image-preview-container {
+            width: 100%; height: 150px; background-color: rgba(248, 250, 252, 0.8);
+            border: 2px dashed #cbd5e1; border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative;
+        }
+        .image-preview-container img { width: 100%; height: 100%; object-fit: cover; }
+        .clear-image-btn {
+            position: absolute; top: 8px; right: 8px; background: rgba(15, 23, 42, 0.65);
+            color: white; border-radius: 50%; width: 30px; height: 30px;
+            display: flex; align-items: center; justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Soft Pastel Background Orbs -->
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+
+    <!-- Top App Bar (Clean Banking/Health App Style) -->
+    <header class="sticky top-0 z-30 px-4 pt-4 pb-2">
+        <div class="max-w-3xl mx-auto flex items-center justify-between">
+            <button id="top-back-btn" class="w-11 h-11 rounded-full bg-white/85 backdrop-blur-md border border-white shadow-sm flex items-center justify-center text-zinc-700 hover:scale-105 transition-transform">
+                <i class="fa-solid fa-bars-staggered text-sm"></i>
+            </button>
+
+            <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-white shadow-sm">
+                <i class="fa-solid fa-sparkles text-violet-500 text-xs"></i>
+                <span class="text-xs font-semibold text-zinc-700 tracking-wide">medADMIN • IPD3KSH</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="open-api-modal-btn" title="ตั้งค่า Gemini API Key" class="w-11 h-11 rounded-full bg-white/85 backdrop-blur-md border border-white shadow-sm flex items-center justify-center text-zinc-700 hover:scale-105 transition-transform relative">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                    <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-white absolute top-2 right-2"></span>
+                </button>
+                <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 p-0.5 shadow-sm">
+                    <div class="w-full h-full rounded-full bg-white flex items-center justify-center text-indigo-600 font-bold text-xs">
+                        IPD3
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-3xl mx-auto px-4 pt-2">
+
+        <!-- 1. HOME / DASHBOARD SECTION -->
+        <section id="home-section" class="main-section active space-y-6">
+            <!-- Hero Mascot & Greeting -->
+            <div class="text-center pt-2 pb-1">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/70 border border-white text-xs font-medium text-zinc-600 mb-3 shadow-xs">
+                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-500"></i> AI Clinical Assistant
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-zinc-900 leading-tight">
+                    สวัสดีทีมพยาบาล IPD3,<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-500">AI พร้อมช่วยบริหารยา</span>
+                </h1>
+
+                <!-- 3D Animated Robot Mascot -->
+                <div class="mt-5 mb-2 cursor-pointer" onclick="document.getElementById('nav-guide').click()">
+                    <div class="bot-wrapper">
+                        <div class="bot-aura"></div>
+                        <div class="bot-head">
+                            <div class="bot-visor">
+                                <div class="bot-eye"></div>
+                                <div class="bot-eye"></div>
+                            </div>
+                        </div>
+                        <div class="bot-plus">+</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clinical Overview Card (Inspired by Health Overview Gauge Card) -->
+            <div class="soft-card p-6 relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-base font-bold text-zinc-800">Clinical Tools Overview</h2>
+                    <button onclick="document.getElementById('nav-guide').click()" class="w-9 h-9 rounded-full bg-zinc-900 text-white flex items-center justify-center hover:scale-105 transition-transform shadow-md">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- Semi-Circle Progress Gauge -->
+                <div class="relative flex flex-col items-center justify-center my-2">
+                    <svg class="w-56 h-32 overflow-visible" viewBox="0 0 200 110">
+                        <defs>
+                            <linearGradient id="pastelGauge" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#bef264" />
+                                <stop offset="50%" stop-color="#86efac" />
+                                <stop offset="100%" stop-color="#6ee7b7" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#f1f5f9" stroke-width="16" stroke-linecap="round" />
+                        <path class="gauge-arc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#pastelGauge)" stroke-width="16" stroke-linecap="round" />
+                    </svg>
+                    <div class="text-center -mt-12">
+                        <p class="text-xs font-medium text-zinc-400">ความพร้อมระบบบริหารยา</p>
+                        <p class="text-3xl font-extrabold text-zinc-900">100<span class="text-sm font-medium text-zinc-400"> /100</span></p>
+                    </div>
+                </div>
+
+                <!-- 3 Mini Metric Cards (Matching Heart / Sleep / Stress Row) -->
+                <div class="grid grid-cols-3 gap-2.5 mt-4">
+                    <div onclick="document.getElementById('nav-guide').click()" class="cursor-pointer bg-rose-50/80 hover:bg-rose-100/80 transition-colors p-3 rounded-2xl border border-rose-100">
+                        <div class="flex items-center gap-1.5 text-rose-500 text-xs font-medium mb-1">
+                            <i class="fa-solid fa-syringe"></i> <span>ยาฉีด</span>
+                        </div>
+                        <p class="text-base font-bold text-zinc-800">AI Guide</p>
+                    </div>
+
+                    <div onclick="document.getElementById('nav-calculator').click()" class="cursor-pointer bg-purple-50/80 hover:bg-purple-100/80 transition-colors p-3 rounded-2xl border border-purple-100">
+                        <div class="flex items-center gap-1.5 text-purple-500 text-xs font-medium mb-1">
+                            <i class="fa-solid fa-calculator"></i> <span>โดสยา</span>
+                        </div>
+                        <p class="text-base font-bold text-zinc-800">mg → ml</p>
+                    </div>
+
+                    <div onclick="document.getElementById('nav-ksmed').click()" class="cursor-pointer bg-teal-50/80 hover:bg-teal-100/80 transition-colors p-3 rounded-2xl border border-teal-100">
+                        <div class="flex items-center gap-1.5 text-teal-600 text-xs font-medium mb-1">
+                            <i class="fa-solid fa-child-reaching"></i> <span>ยาเด็ก</span>
+                        </div>
+                        <p class="text-base font-bold text-zinc-800">KSMED v15</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Quick Menu Cards -->
+            <div class="grid grid-cols-2 gap-3.5">
+                <div id="menu-guide" class="soft-card interactive-card p-5 cursor-pointer flex flex-col justify-between">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-book-medical"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-zinc-900 text-base">คู่มือบริหารยา</h3>
+                        <p class="text-xs text-zinc-500 mt-0.5">วิธีผสม สารน้ำ & ความคงตัว</p>
+                    </div>
+                </div>
+
+                <div id="menu-calculator" class="soft-card interactive-card p-5 cursor-pointer flex flex-col justify-between">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-zinc-900 text-base">คำนวณขนาดยา</h3>
+                        <p class="text-xs text-zinc-500 mt-0.5">คำนวณปริมาตรยาฉีดทั่วไป</p>
+                    </div>
+                </div>
+
+                <div id="menu-times" class="soft-card interactive-card p-5 cursor-pointer flex flex-col justify-between">
+                    <div class="w-12 h-12 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-zinc-900 text-base">med times</h3>
+                        <p class="text-xs text-zinc-500 mt-0.5">คำนวณรอบเวลา & ไทม์ไลน์</p>
+                    </div>
+                </div>
+
+                <div id="menu-ksmed" class="soft-card interactive-card p-5 cursor-pointer flex flex-col justify-between">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-child-reaching"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-zinc-900 text-base">คำนวณยาเด็ก</h3>
+                        <p class="text-xs text-zinc-500 mt-0.5">KSMED count v15 ครบวงจร</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. DRUG ADMINISTRATION GUIDE SECTION (Inspired by Center Screen "How can I help you today?") -->
+        <section id="guide-section" class="main-section space-y-5">
+            <div class="text-center pt-1">
+                <div class="bot-wrapper scale-90">
+                    <div class="bot-aura"></div>
+                    <div class="bot-head">
+                        <div class="bot-visor">
+                            <div class="bot-eye"></div>
+                            <div class="bot-eye"></div>
+                        </div>
+                    </div>
+                    <div class="bot-plus">+</div>
+                </div>
+                <h2 class="text-2xl font-bold text-zinc-900 mt-2">
+                    ค้นหาข้อมูล<span class="text-indigo-500">ยาฉีดวันนี้?</span>
+                </h2>
+            </div>
+
+            <!-- Suggestion Chips -->
+            <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar justify-start sm:justify-center">
+                <button type="button" onclick="quickSearchDrug('Ceftriaxone')" class="px-4 py-2 rounded-full bg-white/85 border border-white text-xs font-medium text-zinc-700 shadow-xs hover:bg-indigo-50 whitespace-nowrap transition-colors">Ceftriaxone</button>
+                <button type="button" onclick="quickSearchDrug('Paracetamol IV')" class="px-4 py-2 rounded-full bg-white/85 border border-white text-xs font-medium text-zinc-700 shadow-xs hover:bg-indigo-50 whitespace-nowrap transition-colors">Paracetamol IV</button>
+                <button type="button" onclick="quickSearchDrug('Morphine')" class="px-4 py-2 rounded-full bg-white/85 border border-white text-xs font-medium text-zinc-700 shadow-xs hover:bg-indigo-50 whitespace-nowrap transition-colors">Morphine</button>
+                <button type="button" onclick="quickSearchDrug('Meropenem')" class="px-4 py-2 rounded-full bg-white/85 border border-white text-xs font-medium text-zinc-700 shadow-xs hover:bg-indigo-50 whitespace-nowrap transition-colors">Meropenem (AI)</button>
+            </div>
+
+            <!-- Prompt Input Box (Matching "Ask anything..." box in Reference Image) -->
+            <div class="soft-card p-4">
+                <div class="flex items-center justify-between text-[11px] text-zinc-400 px-1 mb-2">
+                    <span>ฐานข้อมูลยาฉีดคลินิก</span>
+                    <span class="font-medium text-indigo-500">Powered by Gemini AI</span>
+                </div>
+                <div class="bg-white/90 rounded-2xl p-3 border border-slate-100 shadow-inner">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-sparkles text-indigo-400 text-sm"></i>
+                        <input type="text" id="drug-search-input" placeholder="พิมพ์ชื่อยาฉีดที่ต้องการค้นหา..." class="w-full bg-transparent text-sm text-zinc-800 focus:outline-none">
+                    </div>
+                    <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-100">
+                        <button id="clear-search-btn" class="px-3 py-1.5 rounded-full bg-slate-100 text-zinc-600 text-xs font-medium hover:bg-slate-200 transition-colors">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> ล้างคำค้น
+                        </button>
+                        <button id="search-btn" class="w-10 h-10 rounded-full bg-zinc-900 text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-md">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loading-indicator" class="hidden text-center">
+                <div class="soft-card p-5 inline-flex items-center gap-3">
+                    <div class="loader !my-0 !w-6 !h-6"></div>
+                    <p class="text-sm font-medium text-zinc-700">AI กำลังค้นหาข้อมูลเภสัชวิทยา...</p>
+                </div>
+            </div>
+
+            <div id="drug-info-container" class="space-y-4"></div>
+        </section>
+
+        <!-- 3. DOSAGE CALCULATOR SECTION -->
+        <section id="calculator-section" class="main-section space-y-5">
+            <div class="soft-card p-6">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-zinc-900">คำนวณขนาดยา</h2>
+                        <p class="text-xs text-zinc-500">สูตร: (ขนาดที่ต้องการ ÷ ขนาดที่มี) × ปริมาตร</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="desired-dose" class="block text-xs font-semibold text-zinc-600 mb-1.5">1. ขนาดยาที่ต้องการ (mg)</label>
+                        <input type="number" id="desired-dose" placeholder="เช่น 500" class="w-full pill-input text-base font-medium">
+                    </div>
+                    <div>
+                        <label for="available-dose" class="block text-xs font-semibold text-zinc-600 mb-1.5">2. ขนาดยาที่มีใน amp/vial (mg)</label>
+                        <input type="number" id="available-dose" placeholder="เช่น 1000" class="w-full pill-input text-base font-medium">
+                    </div>
+                    <div>
+                        <label for="available-volume" class="block text-xs font-semibold text-zinc-600 mb-1.5">3. ปริมาณยาที่มี / ปริมาณที่ผสม (ml)</label>
+                        <input type="number" id="available-volume" placeholder="เช่น 10" class="w-full pill-input text-base font-medium">
+                    </div>
+                </div>
+
+                <div class="mt-6 grid grid-cols-2 gap-3">
+                    <button id="clear-calc-btn" class="w-full py-3.5 rounded-full bg-slate-100 text-zinc-700 font-semibold text-sm hover:bg-slate-200 transition-colors">ล้างค่า</button>
+                    <button id="calculate-btn" class="w-full py-3.5 rounded-full bg-zinc-900 text-white font-semibold text-sm hover:bg-zinc-800 shadow-lg transition-all active:scale-95">คำนวณทันที</button>
+                </div>
+
+                <div id="calculation-result" class="mt-5 text-center"></div>
+            </div>
+        </section>
+
+        <!-- 4. MED TIMES SECTION -->
+        <section id="times-section" class="main-section space-y-5">
+            <div class="soft-card p-6">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-11 h-11 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-zinc-900">med times</h2>
+                        <p class="text-xs text-zinc-500">คำนวณจำนวน Dose และไทม์ไลน์การให้ยา</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="duration-days" class="block text-xs font-semibold text-zinc-600 mb-1.5">1. ให้ยาต่อเนื่อง (วัน)</label>
+                        <input type="number" id="duration-days" placeholder="จำนวนวัน เช่น 7" class="w-full pill-input text-base font-medium">
+                    </div>
+                    <div>
+                        <label for="dose-schedule" class="block text-xs font-semibold text-zinc-600 mb-1.5">2. ความถี่และรอบเวลา</label>
+                        <select id="dose-schedule" class="w-full pill-input text-sm font-medium bg-white">
+                            <option value="2,6,10,14,18,22">ทุก 4 ชม. (2-6-10-14-18-22)</option>
+                            <option value="6,12,18,0">ทุก 6 ชม. (6-12-18-23:30)</option>
+                            <option value="2,10,18">ทุก 8 ชม. (2-10-18)</option>
+                            <option value="6,14,22">ทุก 8 ชม. (6-14-22)</option>
+                            <option value="2,14">ทุก 12 ชม. (2-14)</option>
+                            <option value="6,18">ทุก 12 ชม. (6-18)</option>
+                            <option value="10,22">ทุก 12 ชม. (10-22)</option>
+                            <option value="12,0">ทุก 12 ชม. (12-23:30)</option>
+                            <option value="q24h">ทุก 24 ชม. (ตามเวลาที่เริ่ม)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="start-datetime" class="block text-xs font-semibold text-zinc-600 mb-1.5">3. วันที่และเวลาเริ่มให้ Dose แรก</label>
+                        <input type="datetime-local" id="start-datetime" class="w-full pill-input text-sm font-medium">
+                    </div>
+                </div>
+
+                <div class="mt-6 grid grid-cols-2 gap-3">
+                    <button id="clear-times-btn" class="w-full py-3.5 rounded-full bg-slate-100 text-zinc-700 font-semibold text-sm hover:bg-slate-200 transition-colors">ล้างค่า</button>
+                    <button id="calculate-times-btn" class="w-full py-3.5 rounded-full bg-zinc-900 text-white font-semibold text-sm hover:bg-zinc-800 shadow-lg transition-all active:scale-95">คำนวณรอบยา</button>
+                </div>
+
+                <div id="times-result" class="mt-6 text-center"></div>
+            </div>
+        </section>
+
+        <!-- 5. KSMED PEDIATRIC SECTION -->
+        <section id="ksmed-section" class="main-section space-y-6">
+            <!-- Content injected dynamically -->
+        </section>
+
+    </main>
+
+    <!-- Floating Bottom Navigation Bar (Matching Reference Image) -->
+    <div class="bottom-dock-container">
+        <nav class="bottom-dock">
+            <button id="nav-home" title="หน้าแรก" class="dock-btn active">
+                <i class="fa-solid fa-house"></i>
+            </button>
+            <button id="nav-guide" title="คู่มือยาฉีด" class="dock-btn">
+                <i class="fa-solid fa-book-medical"></i>
+            </button>
+            <button id="nav-ksmed" title="คำนวณยาเด็ก KSMED" class="dock-btn-center">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </button>
+            <button id="nav-calculator" title="คำนวณขนาดยา" class="dock-btn">
+                <i class="fa-solid fa-calculator"></i>
+            </button>
+            <button id="nav-times" title="med times" class="dock-btn">
+                <i class="fa-solid fa-clock"></i>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Gemini API Key Settings Modal (For GitHub Pages Usage) -->
+    <div id="api-modal" class="fixed inset-0 z-50 hidden bg-zinc-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="soft-card w-full max-w-md p-6 animate-fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                    <i class="fa-solid fa-key text-violet-500"></i> ตั้งค่า Gemini API Key
+                </h3>
+                <button id="close-api-modal-btn" class="w-8 h-8 rounded-full bg-slate-100 text-zinc-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-zinc-500 mb-4 leading-relaxed">
+                เมื่อรันแอปบน <strong>GitHub Pages</strong> กรุณากรอก Gemini API Key ของคุณเพื่อเปิดใช้งานฟีเจอร์ AI ค้นหายา, AI ผสมสารน้ำ และ AI วิเคราะห์อาการ (คีย์จะถูกบันทึกไว้ในเบราว์เซอร์ของคุณเท่านั้น)
+            </p>
+            <input type="password" id="gemini-api-key-input" placeholder="วาง AIzaSy... ที่นี่" class="w-full pill-input text-sm mb-4">
+            <div class="flex gap-2">
+                <button id="remove-api-key-btn" class="flex-1 py-2.5 rounded-full bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100">ลบคีย์</button>
+                <button id="save-api-key-btn" class="flex-2 px-6 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800">บันทึก API Key</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- BUILT-IN DRUG DATABASE ---
+        const drugDatabase = {
+            'ceftriaxone': {
+                name: 'Ceftriaxone',
+                group: '3rd Generation Cephalosporin Antibiotic',
+                indication: 'รักษาการติดเชื้อแบคทีเรียที่ไวต่อยา เช่น Sepsis, Meningitis, Pneumonia, UTI',
+                preparation: 'สำหรับ IV: ผสมยา 1 g กับ Sterile water for injection 10 ml (ความเข้มข้น 100 mg/ml).\nสำหรับ IM: ผสมยา 1 g กับ 1% Lidocaine 3.5 ml.',
+                administration: 'IV push: เจือจางต่อและฉีดช้าๆ 3-5 นาที\nIV drip: ผสมในสารน้ำที่เข้ากันได้ 50-100 ml (เช่น 0.9% NSS) หยดนาน 30 นาที\nIM: ฉีดเข้ากล้ามเนื้อส่วนลึก',
+                storage: 'เก็บที่อุณหภูมิห้อง, ป้องกันแสง',
+                stability: 'หลังผสม: ที่อุณหภูมิห้องคงตัว 6 ชั่วโมง, ในตู้เย็น (2-8°C) คงตัว 24 ชั่วโมง',
+                monitoring: 'เฝ้าระวังอาการแพ้ (Anaphylaxis) หลังให้ยา, ติดตามการทำงานของไตและตับในผู้ที่ใช้ยาเป็นเวลานาน',
+                sideEffects: 'ท้องเสีย, คลื่นไส้, อาเจียน, ผื่น, ปวดบริเวณที่ฉีด',
+                contraindication: "ผู้ที่แพ้ยาในกลุ่ม Cephalosporins, Penicillins. ห้ามให้ร่วมกับ Calcium-containing solution ในเส้นเลือดเดียวกัน",
+                drugInteraction: "ห้ามผสมหรือบริหารร่วมกับสารละลายที่มีแคลเซียมเป็นส่วนประกอบ (เช่น Ringer's lactate) เพราะอาจเกิดตะกอน, เพิ่มฤทธิ์ของยาต้านการแข็งตัวของเลือด (เช่น Warfarin)",
+                antidote: 'ไม่มียาต้านพิษโดยเฉพาะ รักษาตามอาการ'
+            },
+            'paracetamol iv': {
+                name: 'Paracetamol (IV)',
+                group: 'Analgesic, Antipyretic',
+                indication: 'บรรเทาอาการปวดระดับเล็กน้อยถึงปานกลาง, ลดไข้',
+                preparation: 'ยาพร้อมใช้ ไม่ต้องผสม (Ready to use)',
+                administration: 'IV drip: หยดเข้าเส้นเลือดในเวลา 15 นาที',
+                storage: 'เก็บที่อุณหภูมิห้อง, ป้องกันแสง',
+                stability: 'ใช้ทันทีหลังเปิดภาชนะ ไม่แนะนำให้เก็บหลังเปิดใช้',
+                monitoring: 'ติดตามการทำงานของตับ (LFTs) โดยเฉพาะเมื่อให้ยาในขนาดสูงหรือผู้ป่วยมีโรคตับ',
+                sideEffects: 'คลื่นไส้, อาเจียน, อ่อนเพลีย (พบน้อย)',
+                contraindication: 'ผู้ที่มีภาวะตับวายรุนแรง, ผู้ที่แพ้ยา Paracetamol',
+                drugInteraction: 'การใช้ร่วมกับยาอื่นที่มีผลต่อตับ เช่น anticonvulsants, isoniazid อาจเพิ่มความเสี่ยงต่อพิษต่อตับ',
+                antidote: 'N-acetylcysteine (NAC)'
+            },
+            'morphine': {
+                name: 'Morphine Sulfate',
+                group: 'Opioid Analgesic',
+                indication: 'บรรเทาอาการปวดรุนแรง (Severe pain)',
+                preparation: 'เจือจางยาด้วย Normal Saline หรือ Sterile Water ตามความเข้มข้นที่ต้องการ',
+                administration: 'IV push: ฉีดช้าๆ 4-5 นาที\nSC: ฉีดเข้าชั้นใต้ผิวหนัง\nIM: ฉีดเข้ากล้ามเนื้อ',
+                storage: 'เก็บที่อุณหภูมิห้อง, ป้องกันแสง',
+                stability: 'ความคงตัวขึ้นอยู่กับความเข้มข้นและสารละลายที่ใช้ โปรดดูเอกสารกำกับยา',
+                monitoring: 'เฝ้าระวังการกดการหายใจ (Respiratory depression), ความดันโลหิตต่ำ, ระดับความรู้สึกตัว. ประเมินระดับความปวด',
+                sideEffects: 'กดการหายใจ, คลื่นไส้, อาเจียน, ท้องผูก, ง่วงซึม, ความดันต่ำ',
+                contraindication: 'ผู้ที่มีภาวะกดการหายใจรุนแรง, Asthma เฉียบพลัน, ลำไส้อุดตัน',
+                drugInteraction: 'เพิ่มฤทธิ์กดประสาทส่วนกลางและกดการหายใจเมื่อใช้ร่วมกับยากลุ่ม Benzodiazepines, แอลกอฮอล์, ยาสลบ',
+                antidote: 'Naloxone'
+            }
+        };
+
+        // Helper to get API key stored by user on GitHub Pages
+        function getGeminiApiKey() {
+            return localStorage.getItem('medadmin_gemini_api_key') || '';
+        }
+
+        function updateApiStatusDot() {
+            const dot = document.getElementById('api-status-dot');
+            if (!dot) return;
+            if (getGeminiApiKey()) {
+                dot.classList.remove('bg-amber-400');
+                dot.classList.add('bg-emerald-500');
+            } else {
+                dot.classList.remove('bg-emerald-500');
+                dot.classList.add('bg-amber-400');
+            }
+        }
+
+        function quickSearchDrug(name) {
+            const input = document.getElementById('drug-search-input');
+            if (input) {
+                input.value = name;
+                document.getElementById('search-btn').click();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- NAVIGATION ELEMENTS ---
+            const sections = document.querySelectorAll('.main-section');
+            const navHome = document.getElementById('nav-home');
+            const navGuide = document.getElementById('nav-guide');
+            const navCalculator = document.getElementById('nav-calculator');
+            const navTimes = document.getElementById('nav-times');
+            const navKsmed = document.getElementById('nav-ksmed');
+            const topBackBtn = document.getElementById('top-back-btn');
+
+            const menuGuide = document.getElementById('menu-guide');
+            const menuCalculator = document.getElementById('menu-calculator');
+            const menuTimes = document.getElementById('menu-times');
+            const menuKsmed = document.getElementById('menu-ksmed');
+
+            // Guide elements
+            const searchInput = document.getElementById('drug-search-input');
+            const searchBtn = document.getElementById('search-btn');
+            const clearSearchBtn = document.getElementById('clear-search-btn');
+            const drugInfoContainer = document.getElementById('drug-info-container');
+            const loadingIndicator = document.getElementById('loading-indicator');
+
+            // Calculator elements
+            const desiredDoseInput = document.getElementById('desired-dose');
+            const availableDoseInput = document.getElementById('available-dose');
+            const availableVolumeInput = document.getElementById('available-volume');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const clearCalcBtn = document.getElementById('clear-calc-btn');
+            const calculationResultDiv = document.getElementById('calculation-result');
+
+            // Med Times elements
+            const durationDaysInput = document.getElementById('duration-days');
+            const doseScheduleSelect = document.getElementById('dose-schedule');
+            const startDatetimeInput = document.getElementById('start-datetime');
+            const calculateTimesBtn = document.getElementById('calculate-times-btn');
+            const clearTimesBtn = document.getElementById('clear-times-btn');
+            const timesResultDiv = document.getElementById('times-result');
+
+            // API Key Modal
+            const apiModal = document.getElementById('api-modal');
+            const openApiModalBtn = document.getElementById('open-api-modal-btn');
+            const closeApiModalBtn = document.getElementById('close-api-modal-btn');
+            const saveApiKeyBtn = document.getElementById('save-api-key-btn');
+            const removeApiKeyBtn = document.getElementById('remove-api-key-btn');
+            const apiKeyInput = document.getElementById('gemini-api-key-input');
+
+            openApiModalBtn.addEventListener('click', () => {
+                apiKeyInput.value = getGeminiApiKey();
+                apiModal.classList.remove('hidden');
+            });
+            closeApiModalBtn.addEventListener('click', () => apiModal.classList.add('hidden'));
+            saveApiKeyBtn.addEventListener('click', () => {
+                const key = apiKeyInput.value.trim();
+                if (key) {
+                    localStorage.setItem('medadmin_gemini_api_key', key);
+                    updateApiStatusDot();
+                    apiModal.classList.add('hidden');
+                }
+            });
+            removeApiKeyBtn.addEventListener('click', () => {
+                localStorage.removeItem('medadmin_gemini_api_key');
+                apiKeyInput.value = '';
+                updateApiStatusDot();
+                apiModal.classList.add('hidden');
+            });
+            updateApiStatusDot();
+
+            // --- NAVIGATION HANDLER ---
+            function showSection(sectionId) {
+                sections.forEach(section => {
+                    section.classList.toggle('active', section.id === sectionId);
+                });
+
+                document.querySelectorAll('.bottom-dock button').forEach(btn => btn.classList.remove('active'));
+                let activeNavId = `nav-${sectionId.split('-')[0]}`;
+                const activeNav = document.getElementById(activeNavId);
+                if (activeNav) activeNav.classList.add('active');
+
+                // Change top-left button icon based on section
+                if (sectionId === 'home-section') {
+                    topBackBtn.innerHTML = '<i class="fa-solid fa-bars-staggered text-sm"></i>';
+                } else {
+                    topBackBtn.innerHTML = '<i class="fa-solid fa-chevron-left text-sm"></i>';
+                }
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            topBackBtn.addEventListener('click', () => showSection('home-section'));
+
+            // --- DISPLAY DRUG INFO (CHAT BUBBLE / CARD STYLE) ---
+            function displayDrugInfo(drug, fromAI = false) {
+                const aiInfoBlock = fromAI ? `
+                    <div class="mt-4 p-3.5 bg-indigo-50/80 border border-indigo-100 rounded-2xl text-xs text-indigo-800 space-y-2">
+                        <p><strong>หมายเหตุ:</strong> ข้อมูลนี้สร้างโดย Gemini AI เพื่อเป็นแนวทางเบื้องต้น โปรดตรวจสอบกับคู่มือยาโรงพยาบาลก่อนบริหารยาจริง</p>
+                        <p class="text-[11px] text-zinc-500">อ้างอิง: Goodman & Gilman's The Pharmacological Basis of Therapeutics (14th ed.).</p>
+                    </div>` : '';
+
+                const content = `
+                <div class="soft-card p-5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <span class="text-[11px] font-semibold text-indigo-500 uppercase tracking-wider">${drug.group}</span>
+                            <h3 class="text-xl font-bold text-zinc-900">${drug.name}</h3>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">IV / IM Guide</span>
+                    </div>
+
+                    <div class="space-y-2.5 text-sm">
+                        <div class="p-3.5 rounded-2xl bg-slate-50/90">
+                            <p class="font-bold text-zinc-700 text-xs mb-1">ข้อบ่งใช้</p>
+                            <p class="text-zinc-600">${drug.indication}</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-sky-50/90 border border-sky-100">
+                            <p class="font-bold text-sky-800 text-xs mb-1">วิธีผสม / เตรียมยา</p>
+                            <p class="text-sky-900 whitespace-pre-line">${drug.preparation}</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-indigo-50/90 border border-indigo-100">
+                            <p class="font-bold text-indigo-800 text-xs mb-1">วิธีการบริหารยา</p>
+                            <p class="text-indigo-900 whitespace-pre-line">${drug.administration}</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="p-3.5 rounded-2xl bg-slate-50/90">
+                                <p class="font-bold text-zinc-700 text-xs mb-1">การเก็บรักษา</p>
+                                <p class="text-zinc-600 text-xs">${drug.storage}</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-cyan-50/90">
+                                <p class="font-bold text-cyan-800 text-xs mb-1">ความคงตัวหลังผสม</p>
+                                <p class="text-cyan-900 text-xs">${drug.stability || 'โปรดดูเอกสารกำกับยา'}</p>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-100">
+                            <p class="font-bold text-amber-800 text-xs mb-1">การติดตามและเฝ้าระวัง</p>
+                            <p class="font-semibold text-rose-600">${drug.monitoring}</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-rose-50/90 border border-rose-100">
+                            <p class="font-bold text-rose-800 text-xs mb-1">ผลข้างเคียง & ข้อห้ามใช้</p>
+                            <p class="text-rose-700 mb-1"><strong>ผลข้างเคียง:</strong> ${drug.sideEffects}</p>
+                            <p class="font-bold text-rose-700"><strong>ข้อห้ามใช้:</strong> ${drug.contraindication}</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-purple-50/90">
+                            <p class="font-bold text-purple-800 text-xs mb-1">ปฏิกิริยาระหว่างยา</p>
+                            <p class="text-purple-900">${drug.drugInteraction || 'ไม่มีข้อมูล'}</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-teal-50/90">
+                            <p class="font-bold text-teal-800 text-xs mb-1">ยาต้านพิษ (Antidote)</p>
+                            <p class="text-teal-900 font-semibold">${drug.antidote || 'ไม่มีข้อมูล'}</p>
+                        </div>
+                    </div>
+                    ${aiInfoBlock}
+                </div>`;
+                drugInfoContainer.innerHTML = content;
+            }
+
+            async function searchDrugWithGemini(drugName) {
+                const apiKey = getGeminiApiKey();
+                if (!apiKey) {
+                    drugInfoContainer.innerHTML = `
+                        <div class="soft-card p-6 text-center space-y-3">
+                            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-key"></i>
+                            </div>
+                            <h4 class="font-bold text-zinc-800">กรุณาตั้งค่า Gemini API Key ก่อนค้นหายาด้วย AI</h4>
+                            <p class="text-xs text-zinc-500">ยาพื้นฐานในระบบที่ค้นหาได้ทันทีโดยไม่ต้องใช้ Key: <strong>Ceftriaxone, Paracetamol IV, Morphine</strong></p>
+                            <button onclick="document.getElementById('open-api-modal-btn').click()" class="px-5 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-semibold">ตั้งค่า API Key ตอนนี้</button>
+                        </div>`;
+                    return;
+                }
+
+                loadingIndicator.classList.remove('hidden');
+                drugInfoContainer.innerHTML = '';
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+                const systemPrompt = `คุณคือผู้ช่วย AI ด้านเภสัชวิทยาคลินิกสำหรับบุคลากรทางการแพทย์ในประเทศไทย หน้าที่ของคุณคือการให้ข้อมูลยาฉีดที่กระชับ ถูกต้อง และเป็นภาษาไทยที่เข้าใจง่ายสำหรับพยาบาลและเภสัชกร เน้นข้อมูลสำคัญดังนี้: 1. วิธีผสม/เตรียมยา 2. สารละลายที่ใช้ 3. วิธีการให้ยา 4. ความคงตัวหลังผสม ตอบกลับเป็น JSON object ตาม schema เท่านั้น`;
+                const userQuery = `โปรดให้ข้อมูลสำหรับยาฉีด "${drugName}"`;
+                const schema = {
+                    type: "OBJECT",
+                    properties: {
+                        "name": { "type": "STRING" },
+                        "group": { "type": "STRING" },
+                        "indication": { "type": "STRING" },
+                        "preparation": { "type": "STRING" },
+                        "administration": { "type": "STRING" },
+                        "storage": { "type": "STRING" },
+                        "stability": { "type": "STRING" },
+                        "monitoring": { "type": "STRING" },
+                        "sideEffects": { "type": "STRING" },
+                        "contraindication": { "type": "STRING" },
+                        "drugInteraction": { "type": "STRING" },
+                        "antidote": { "type": "STRING" }
+                    },
+                    required: ["name", "group", "indication", "preparation", "administration", "storage", "stability", "monitoring", "sideEffects", "contraindication", "drugInteraction", "antidote"]
+                };
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0.2 }
+                };
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) {
+                        const drugData = JSON.parse(text);
+                        displayDrugInfo(drugData, true);
+                        loadingIndicator.classList.add('hidden');
+                        return;
+                    }
+                    throw new Error("Invalid response");
+                } catch (error) {
+                    console.error(error);
+                    loadingIndicator.classList.add('hidden');
+                    drugInfoContainer.innerHTML = `
+                        <div class="soft-card p-6 text-center">
+                            <p class="text-rose-500 font-bold">เกิดข้อผิดพลาดในการเชื่อมต่อ AI</p>
+                            <p class="text-xs text-zinc-500 mt-1">โปรดตรวจสอบความถูกต้องของ Gemini API Key หรือการเชื่อมต่ออินเทอร์เน็ต</p>
+                        </div>`;
+                }
+            }
+
+            function searchDrug() {
+                const query = searchInput.value.trim().toLowerCase();
+                if (!query) { clearSearch(); return; }
+                const drug = drugDatabase[query];
+                if (drug) {
+                    displayDrugInfo(drug, false);
+                    localStorage.setItem('lastDrugSearch', query);
+                } else {
+                    searchDrugWithGemini(searchInput.value.trim());
+                }
+            }
+
+            function clearSearch() {
+                searchInput.value = '';
+                drugInfoContainer.innerHTML = '';
+                localStorage.removeItem('lastDrugSearch');
+            }
+
+            // --- DOSAGE CALCULATOR ---
+            function calculateDosage() {
+                const desired = parseFloat(desiredDoseInput.value);
+                const availableDose = parseFloat(availableDoseInput.value);
+                const availableVol = parseFloat(availableVolumeInput.value);
+                if (isNaN(desired) || isNaN(availableDose) || isNaN(availableVol) || availableDose === 0) {
+                    calculationResultDiv.innerHTML = `<p class="text-rose-500 text-sm font-semibold">กรุณากรอกข้อมูลให้ครบทุกช่องและถูกต้อง</p>`;
+                    return;
+                }
+                const result = (desired / availableDose) * availableVol;
+                calculationResultDiv.innerHTML = `
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 animate-fade-in">
+                        <p class="text-xs font-semibold text-emerald-700">ปริมาณยาที่ต้องดูดใช้</p>
+                        <p class="text-4xl font-extrabold text-emerald-800 mt-1">${result.toFixed(2)} <span class="text-lg font-bold">ml</span></p>
+                    </div>`;
+                localStorage.setItem('calcData', JSON.stringify({ desired, availableDose, availableVol }));
+            }
+
+            function clearCalculator() {
+                desiredDoseInput.value = '';
+                availableDoseInput.value = '';
+                availableVolumeInput.value = '';
+                calculationResultDiv.innerHTML = '';
+                localStorage.removeItem('calcData');
+            }
+
+            // --- MED TIMES ---
+            function createTimeline(allDoses) {
+                const groupedDoses = allDoses.reduce((acc, dose) => {
+                    const dateKey = new Date(dose.getFullYear(), dose.getMonth(), dose.getDate()).toISOString();
+                    if (!acc[dateKey]) acc[dateKey] = [];
+                    acc[dateKey].push(dose);
+                    return acc;
+                }, {});
+
+                let timelineHtml = `<div class="mt-6 pt-4 border-t border-slate-100 text-left">
+                                    <h4 class="font-bold text-sm mb-3 text-zinc-700">ไทม์ไลน์การบริหารยา</h4>
+                                    <div class="space-y-3">`;
+
+                const sortedDates = Object.keys(groupedDoses).sort();
+                sortedDates.forEach(dateKey => {
+                    const dosesForDay = groupedDoses[dateKey];
+                    const dayDate = new Date(dateKey);
+                    const dayFormatter = new Intl.DateTimeFormat('th-TH', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+
+                    timelineHtml += `
+                        <div class="relative pl-6 pb-3 border-l-2 border-indigo-200 last:border-l-transparent">
+                            <div class="absolute -left-[7px] top-1 w-3 h-3 bg-indigo-500 rounded-full ring-4 ring-white"></div>
+                            <p class="font-bold text-xs text-zinc-800">${dayFormatter.format(dayDate)}</p>
+                            <div class="flex flex-wrap gap-1.5 mt-1.5">`;
+
+                    dosesForDay.sort((a, b) => a - b);
+                    dosesForDay.forEach(dose => {
+                        const timeFormatter = new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
+                        timelineHtml += `<span class="bg-indigo-50 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full border border-indigo-100">${timeFormatter.format(dose)} น.</span>`;
+                    });
+                    timelineHtml += `</div></div>`;
+                });
+
+                timelineHtml += `</div></div>`;
+                return timelineHtml;
+            }
+
+            function calculateMedTimes() {
+                const duration = parseInt(durationDaysInput.value);
+                const scheduleValue = doseScheduleSelect.value;
+                const startDateValue = startDatetimeInput.value;
+
+                if (!duration || duration <= 0 || !startDateValue) {
+                    timesResultDiv.innerHTML = `<p class="text-rose-500 text-sm font-semibold">กรุณากรอกข้อมูลให้ครบทุกช่อง</p>`;
+                    return;
+                }
+
+                const userStartDate = new Date(startDateValue);
+                let totalDoses = 0;
+                const allDoses = [];
+
+                if (scheduleValue === 'q24h') {
+                    totalDoses = duration;
+                    for (let i = 0; i < totalDoses; i++) {
+                        let doseDate = new Date(userStartDate);
+                        doseDate.setDate(userStartDate.getDate() + i);
+                        allDoses.push(doseDate);
+                    }
+                } else {
+                    const scheduleHours = scheduleValue.split(',').map(Number);
+                    const dosesPerDay = scheduleHours.length;
+                    totalDoses = duration * dosesPerDay;
+
+                    const potentialDoses = [];
+                    let dayCursor = new Date(userStartDate);
+                    dayCursor.setHours(0, 0, 0, 0);
+
+                    for (let i = 0; i < duration + 2; i++) {
+                        for (const hour of scheduleHours) {
+                            let doseTime = new Date(dayCursor);
+                            if (hour === 0) doseTime.setHours(23, 30, 0, 0);
+                            else doseTime.setHours(hour, 0, 0, 0);
+                            potentialDoses.push(doseTime);
+                        }
+                        dayCursor.setDate(dayCursor.getDate() + 1);
+                    }
+
+                    const firstDoseIndex = potentialDoses.findIndex(d => d >= userStartDate);
+                    if (firstDoseIndex !== -1) {
+                        for (let i = 0; i < totalDoses; i++) {
+                            if (potentialDoses[firstDoseIndex + i]) allDoses.push(potentialDoses[firstDoseIndex + i]);
+                        }
+                    }
+                }
+
+                totalDoses = allDoses.length;
+                if (totalDoses === 0) {
+                    timesResultDiv.innerHTML = `<p class="text-rose-500 text-sm font-semibold">ไม่สามารถคำนวณรอบยาได้ กรุณาตรวจสอบข้อมูล</p>`;
+                    return;
+                }
+
+                const now = new Date();
+                const dosesGiven = allDoses.filter(d => d <= now).length;
+                const finalDoseDate = allDoses[allDoses.length - 1];
+                const formatter = new Intl.DateTimeFormat('th-TH', {
+                    year: 'numeric', month: 'short', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit', hour12: false
+                });
+
+                const timeline = createTimeline(allDoses);
+
+                timesResultDiv.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2.5 text-center">
+                        <div class="p-4 rounded-2xl bg-sky-50 border border-sky-100">
+                            <p class="text-xs font-semibold text-sky-700">ให้ไปแล้ว (ประมาณ)</p>
+                            <p class="text-2xl font-extrabold text-sky-900 mt-1">${dosesGiven} <span class="text-xs font-medium">ครั้ง</span></p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                            <p class="text-xs font-semibold text-emerald-700">ต้องให้ทั้งหมด</p>
+                            <p class="text-2xl font-extrabold text-emerald-900 mt-1">${totalDoses} <span class="text-xs font-medium">ครั้ง</span></p>
+                        </div>
+                        <div class="col-span-2 p-4 rounded-2xl bg-violet-50 border border-violet-100">
+                            <p class="text-xs font-semibold text-violet-700">Dose สุดท้ายสิ้นสุดวันที่</p>
+                            <p class="text-base font-bold text-violet-900 mt-0.5">${formatter.format(finalDoseDate)} น.</p>
+                        </div>
+                    </div>
+                    ${timeline}
+                `;
+                localStorage.setItem('timesData', JSON.stringify({ duration, scheduleValue, startDateValue }));
+            }
+
+            function clearMedTimes() {
+                durationDaysInput.value = '';
+                doseScheduleSelect.selectedIndex = 0;
+                startDatetimeInput.value = '';
+                timesResultDiv.innerHTML = '';
+                localStorage.removeItem('timesData');
+            }
+
+            function loadFromLocalStorage() {
+                const lastSearch = localStorage.getItem('lastDrugSearch');
+                if (lastSearch) searchInput.value = lastSearch;
+
+                const calcData = localStorage.getItem('calcData');
+                if (calcData) {
+                    const data = JSON.parse(calcData);
+                    desiredDoseInput.value = data.desired;
+                    availableDoseInput.value = data.availableDose;
+                    availableVolumeInput.value = data.availableVol;
+                }
+
+                const timesData = localStorage.getItem('timesData');
+                if (timesData) {
+                    const data = JSON.parse(timesData);
+                    durationDaysInput.value = data.duration;
+                    doseScheduleSelect.value = data.scheduleValue;
+                    startDatetimeInput.value = data.startDateValue;
+                }
+            }
+
+            // Event Listeners
+            navHome.addEventListener('click', () => showSection('home-section'));
+            navGuide.addEventListener('click', () => showSection('guide-section'));
+            navCalculator.addEventListener('click', () => showSection('calculator-section'));
+            navTimes.addEventListener('click', () => showSection('times-section'));
+            navKsmed.addEventListener('click', () => showSection('ksmed-section'));
+
+            menuGuide.addEventListener('click', () => showSection('guide-section'));
+            menuCalculator.addEventListener('click', () => showSection('calculator-section'));
+            menuTimes.addEventListener('click', () => showSection('times-section'));
+            menuKsmed.addEventListener('click', () => showSection('ksmed-section'));
+
+            searchBtn.addEventListener('click', searchDrug);
+            searchInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') searchDrug(); });
+            clearSearchBtn.addEventListener('click', clearSearch);
+
+            calculateBtn.addEventListener('click', calculateDosage);
+            clearCalcBtn.addEventListener('click', clearCalculator);
+
+            calculateTimesBtn.addEventListener('click', calculateMedTimes);
+            clearTimesBtn.addEventListener('click', clearMedTimes);
+
+            loadFromLocalStorage();
+            showSection('home-section');
+
+            // =========================================================================
+            // KSMED PEDIATRIC MODULE (100% FUNCTIONALITY PRESERVED WITH NEW UI)
+            // =========================================================================
+            const ksmedSection = document.getElementById('ksmed-section');
+            ksmedSection.innerHTML = `
+                <div class="text-center pt-1">
+                    <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">KSMED count v15 • IPD3</span>
+                    <h2 class="text-2xl font-bold text-zinc-900 mt-2">คำนวณยาและสารน้ำเด็ก</h2>
+                </div>
+
+                <!-- Weight Input & Summary -->
+                <div class="soft-card p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-indigo-600 mb-1.5"><i class="fa-solid fa-weight-scale mr-1"></i> 1. กรอกน้ำหนักผู้ป่วยเด็ก (kg)</label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="main-weight-input" class="w-full pill-input text-xl font-bold text-zinc-900" placeholder="เช่น 12.5">
+                            <button id="clear-all-btn" class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 hover:bg-rose-200 flex items-center justify-center shrink-0 transition-colors" title="ล้างข้อมูลทั้งหมด">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-bold text-indigo-600 mb-2"><i class="fa-solid fa-clipboard-list mr-1"></i> 2. สรุปขนาดยาทันที</h3>
+                        <div id="summary-output" class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                            <p class="text-xs text-zinc-400">กรุณากรอกน้ำหนักเพื่อดูสรุปขนาดยาทั้งหมด...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Oral Drugs Table -->
+                <div class="soft-card p-5">
+                    <h3 class="text-base font-bold text-sky-700 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-pills"></i> ตารางคำนวณยาน้ำสำหรับเด็ก
+                    </h3>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-100">
+                        <table class="w-full min-w-[1100px] text-left text-xs">
+                            <thead class="bg-slate-50/90 border-b border-slate-200 text-zinc-600">
+                                <tr>
+                                    <th class="p-3 font-bold">ชื่อยา</th>
+                                    <th class="p-3 font-bold">ข้อบ่งใช้</th>
+                                    <th class="p-3 font-bold">ข้อห้ามใช้</th>
+                                    <th class="p-3 font-bold">ขนาดแนะนำ</th>
+                                    <th class="p-3 font-bold">ช่วงขนาดยา (mg)</th>
+                                    <th class="p-3 font-bold">ขนาดคำนวณ (mg)</th>
+                                    <th class="p-3 font-bold">ปริมาณที่ใช้ (ml/ช้อนชา)</th>
+                                    <th class="p-3 font-bold">เวลาบริหารยา</th>
+                                </tr>
+                            </thead>
+                            <tbody id="drug-table-body" class="divide-y divide-slate-100 bg-white/70"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- IV Drugs Table -->
+                <div class="soft-card p-5">
+                    <h3 class="text-base font-bold text-cyan-700 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-syringe"></i> ตารางคำนวณยาฉีดสำหรับเด็ก
+                    </h3>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-100">
+                        <table class="w-full min-w-[1000px] text-left text-xs">
+                            <thead class="bg-slate-50/90 border-b border-slate-200 text-zinc-600">
+                                <tr>
+                                    <th class="p-3 font-bold">ชื่อยา</th>
+                                    <th class="p-3 font-bold">ข้อบ่งใช้</th>
+                                    <th class="p-3 font-bold">ข้อห้ามใช้</th>
+                                    <th class="p-3 font-bold">ขนาดแนะนำ</th>
+                                    <th class="p-3 font-bold">ขนาดคำนวณ (mg)</th>
+                                    <th class="p-3 font-bold">ปริมาณที่ต้องใช้ (ml)</th>
+                                    <th class="p-3 font-bold">วิธีบริหารยา</th>
+                                </tr>
+                            </thead>
+                            <tbody id="iv-drug-table-body" class="divide-y divide-slate-100 bg-white/70"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Maintenance Fluid -->
+                <div class="soft-card p-5 space-y-4">
+                    <h3 class="text-base font-bold text-amber-700 flex items-center gap-2">
+                        <i class="fa-solid fa-droplet"></i> สารน้ำเด็ก (Maintenance Fluid)
+                    </h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
+                        <div>
+                            <label for="fluid-weight" class="block text-xs font-semibold text-zinc-600 mb-1">น้ำหนัก (kg)</label>
+                            <input type="number" id="fluid-weight" class="w-full pill-input text-sm font-bold" placeholder="น้ำหนัก">
+                        </div>
+                        <div>
+                            <label for="fluid-age" class="block text-xs font-semibold text-zinc-600 mb-1">อายุ (ปี)</label>
+                            <input type="number" id="fluid-age" class="w-full pill-input text-sm font-bold" placeholder="เช่น 3">
+                        </div>
+                        <div class="col-span-2 sm:col-span-1 bg-amber-50 border border-amber-200 p-3 rounded-2xl text-center">
+                            <p class="text-[11px] font-semibold text-amber-800">อัตราเร็ว (Rate)</p>
+                            <p id="fluid-rate-result" class="text-xl font-extrabold text-amber-700">- ml/hr</p>
+                        </div>
+                    </div>
+                    <div id="fluid-details-result" class="p-3.5 bg-slate-50/90 rounded-2xl text-xs text-zinc-600">
+                        ผลการคำนวณจะแสดงที่นี่...
+                    </div>
+                </div>
+
+                <!-- AI Fluid Mixer -->
+                <div class="soft-card p-5 space-y-4">
+                    <h3 class="text-base font-bold text-rose-600 flex items-center gap-2">
+                        <i class="fa-solid fa-vial-circle-check"></i> คำนวณการผสมสารน้ำด้วย AI
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="mix-desired-percent" class="block text-xs font-semibold text-zinc-600 mb-1">ความเข้มข้นที่ต้องการ (%)</label>
+                            <input type="number" id="mix-desired-percent" class="w-full pill-input text-sm" placeholder="เช่น 10">
+                        </div>
+                        <div>
+                            <label for="mix-desired-type" class="block text-xs font-semibold text-zinc-600 mb-1">ชนิดสารน้ำที่ต้องการ</label>
+                            <select id="mix-desired-type" class="w-full pill-input text-sm bg-white"></select>
+                        </div>
+                        <div>
+                            <label for="mix-desired-volume" class="block text-xs font-semibold text-zinc-600 mb-1">ปริมาณ (ml)</label>
+                            <select id="mix-desired-volume" class="w-full pill-input text-sm bg-white"></select>
+                        </div>
+                        <div>
+                            <label for="mix-stock-fluid" class="block text-xs font-semibold text-zinc-600 mb-1">สารน้ำตั้งต้นที่มี</label>
+                            <select id="mix-stock-fluid" class="w-full pill-input text-sm bg-white"></select>
+                        </div>
+                    </div>
+                    <button id="ai-mix-btn" class="w-full py-3 rounded-full bg-rose-500 text-white font-semibold text-sm hover:bg-rose-600 transition-colors flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-calculator"></i> คำนวณวิธีการผสม
+                    </button>
+                    <div id="ai-mix-result" class="p-4 bg-slate-50/90 rounded-2xl text-xs text-zinc-600 whitespace-pre-wrap">
+                        ผลการคำนวณจะแสดงที่นี่...
+                    </div>
+                </div>
+
+                <!-- AI Symptom & AI Drug Deep Search -->
+                <div class="grid grid-cols-1 gap-5">
+                    <div class="soft-card p-5 space-y-3">
+                        <h3 class="text-base font-bold text-purple-600 flex items-center gap-2">
+                            <i class="fa-solid fa-brain"></i> วิเคราะห์แนวทางการรักษาจากอาการ (AI)
+                        </h3>
+                        <textarea id="ai-symptom-input" class="w-full pill-input text-sm" placeholder="ป้อนอาการผู้ป่วย หรือ แนบรูปภาพ" rows="2"></textarea>
+                        <div class="image-preview-container" id="symptom-image-preview-container">
+                            <div id="symptom-image-placeholder" class="text-center text-zinc-400">
+                                <i class="fa-solid fa-image text-2xl"></i>
+                                <p class="text-xs mt-1">ตัวอย่างรูปภาพอาการ</p>
+                            </div>
+                            <img id="symptom-image-preview" class="hidden" alt="Symptom Preview">
+                            <button id="clear-symptom-image" class="clear-image-btn hidden"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                        <input type="file" id="symptom-image-input" accept="image/*" class="hidden">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="symptom-upload-btn" class="py-2.5 rounded-full bg-slate-100 text-zinc-700 text-xs font-semibold hover:bg-slate-200"><i class="fa-solid fa-upload mr-1"></i> แนบรูป</button>
+                            <button type="button" id="symptom-capture-btn" class="py-2.5 rounded-full bg-slate-100 text-zinc-700 text-xs font-semibold hover:bg-slate-200"><i class="fa-solid fa-camera mr-1"></i> ถ่ายภาพ</button>
+                        </div>
+                        <button id="ai-symptom-btn" class="w-full py-3 rounded-full bg-purple-600 text-white font-semibold text-sm hover:bg-purple-700 shadow-md">
+                            <i class="fa-solid fa-magnifying-glass mr-1"></i> วิเคราะห์อาการ
+                        </button>
+                        <div id="ai-symptom-result" class="p-4 bg-slate-50/90 rounded-2xl text-xs text-zinc-600 whitespace-pre-wrap">
+                            ผลการวิเคราะห์เบื้องต้นจะแสดงที่นี่...
+                        </div>
+                    </div>
+
+                    <div class="soft-card p-5 space-y-3">
+                        <h3 class="text-base font-bold text-teal-600 flex items-center gap-2">
+                            <i class="fa-solid fa-book-medical"></i> ค้นหาข้อมูลยาเชิงลึก (AI + ภาพถ่าย)
+                        </h3>
+                        <input type="text" id="ai-drug-input" class="w-full pill-input text-sm" placeholder="พิมพ์ชื่อยา หรือ ถ่ายรูปซองยา/ขวดยา">
+                        <div class="image-preview-container" id="drug-image-preview-container">
+                            <div id="drug-image-placeholder" class="text-center text-zinc-400">
+                                <i class="fa-solid fa-pills text-2xl"></i>
+                                <p class="text-xs mt-1">ตัวอย่างรูปภาพยา</p>
+                            </div>
+                            <img id="drug-image-preview" class="hidden" alt="Drug Preview">
+                            <button id="clear-drug-image" class="clear-image-btn hidden"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                        <input type="file" id="drug-image-input" accept="image/*" class="hidden">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="drug-upload-btn" class="py-2.5 rounded-full bg-slate-100 text-zinc-700 text-xs font-semibold hover:bg-slate-200"><i class="fa-solid fa-upload mr-1"></i> แนบรูป</button>
+                            <button type="button" id="drug-capture-btn" class="py-2.5 rounded-full bg-slate-100 text-zinc-700 text-xs font-semibold hover:bg-slate-200"><i class="fa-solid fa-camera mr-1"></i> ถ่ายภาพ</button>
+                        </div>
+                        <button id="ai-search-btn" class="w-full py-3 rounded-full bg-teal-600 text-white font-semibold text-sm hover:bg-teal-700 shadow-md">
+                            <i class="fa-solid fa-magnifying-glass mr-1"></i> ค้นหาข้อมูลยา
+                        </button>
+                        <div id="ai-result-container" class="p-4 bg-slate-50/90 rounded-2xl text-xs text-zinc-600 whitespace-pre-wrap">
+                            ผลการค้นหาจะแสดงที่นี่...
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // KSMED DATA & LOGIC
+            const oralDrugs = [
+                { name: 'Paracetamol', indication: 'ลดไข้ บรรเทาปวด', contraindication: 'ผู้ป่วยโรคตับรุนแรง, แพ้ยา', doseText: '10-15 mg/kg/dose', minDosePerKg: 10, maxDosePerKg: 15, dosePerKg: 12.5, concentrationMg: 120, concentrationMl: 5, adminTime: 'ทุก 4-6 ชม. เมื่อมีอาการ' },
+                { name: 'Ibuprofen', indication: 'ลดไข้, ปวด, อักเสบ', contraindication: 'แพ้ยา, G6PD, มีเลือดออกในทางเดินอาหาร, ไข้เลือดออก', doseText: '5-10 mg/kg/dose', minDosePerKg: 5, maxDosePerKg: 10, dosePerKg: 7.5, concentrationMg: 100, concentrationMl: 5, adminTime: 'ทุก 6-8 ชม. เมื่อมีอาการ' },
+                { name: 'CPM', indication: 'บรรเทาอาการแพ้, ลดน้ำมูก', contraindication: 'ต้อหิน, ต่อมลูกหมากโต, เด็กแรกเกิด', doseText: '0.1 mg/kg/dose', minDosePerKg: 0.1, maxDosePerKg: 0.1, dosePerKg: 0.1, concentrationMg: 2, concentrationMl: 5, adminTime: 'วันละ 3-4 ครั้ง' },
+                { name: 'Bromhexine', indication: 'ละลายเสมหะ', contraindication: 'แพ้ยา, แผลในกระเพาะอาหาร', doseText: '0.2-0.3 mg/kg/dose', minDosePerKg: 0.2, maxDosePerKg: 0.3, dosePerKg: 0.25, concentrationMg: 4, concentrationMl: 5, adminTime: 'วันละ 3 ครั้ง หลังอาหาร' },
+                { name: 'Cetirizine', indication: 'บรรเทาอาการแพ้, ลดน้ำมูก', contraindication: 'แพ้ยา, ผู้ป่วยโรคไตระยะสุดท้าย', doseText: '0.25 mg/kg/dose', minDosePerKg: 0.25, maxDosePerKg: 0.25, dosePerKg: 0.25, concentrationMg: 5, concentrationMl: 5, adminTime: 'วันละ 1 ครั้ง ก่อนนอน' },
+                { name: 'Dicloxacillin (dry syrup)', indication: 'การติดเชื้อแบคทีเรีย (Staphylococcus)', contraindication: 'แพ้ยากลุ่ม Penicillin', doseText: '12.5-25 mg/kg/day', minDosePerKg: 12.5, maxDosePerKg: 25, dosePerKg: 18.75, concentrationMg: 62.5, concentrationMl: 5, adminTime: 'แบ่งให้วันละ 4 ครั้ง ก่อนอาหาร' },
+                { name: 'Dextromethorphan', indication: 'บรรเทาอาการไอแห้ง', contraindication: 'ใช้ยา MAOIs, เด็ก < 4 ปี', doseText: '0.25 mg/kg/dose', minDosePerKg: 0.25, maxDosePerKg: 0.25, dosePerKg: 0.25, concentrationMg: 5, concentrationMl: 5, adminTime: 'ทุก 6-8 ชม. เมื่อมีอาการไอ' },
+                { name: 'Glyceryl Guaiacolate', indication: 'ขับเสมหะ', contraindication: 'แพ้ยา', doseText: '5-10 mg/kg/dose', minDosePerKg: 5, maxDosePerKg: 10, dosePerKg: 7.5, concentrationMg: 100, concentrationMl: 5, adminTime: 'ทุก 4 ชม. เมื่อมีอาการไอ' },
+                { name: 'Domperidone', indication: 'คลื่นไส้ อาเจียน', contraindication: 'เลือดออกในทางเดินอาหาร, QT prolongation', doseText: '0.25 mg/kg/dose', minDosePerKg: 0.25, maxDosePerKg: 0.25, dosePerKg: 0.25, concentrationMg: 5, concentrationMl: 5, adminTime: 'วันละ 3 ครั้ง ก่อนอาหาร' },
+                { name: 'Simethicone (Air-X)', indication: 'ท้องอืด ขับลม', contraindication: 'แพ้ยา, ลำไส้อุดตัน', doseText: 'ตามอาการ', minDosePerKg: null, maxDosePerKg: null, dosePerKg: null, concentrationMg: 40, concentrationMl: 0.6, adminTime: 'หลังอาหารหรือเมื่อมีอาการ' },
+                { name: 'Hyoscine (Buscopan)', indication: 'ปวดเกร็งช่องท้อง', contraindication: 'ต้อหิน, ลำไส้อุดตัน, Myasthenia Gravis', doseText: '0.3-0.6 mg/kg/dose', minDosePerKg: 0.3, maxDosePerKg: 0.6, dosePerKg: 0.45, concentrationMg: 5, concentrationMl: 5, adminTime: 'ทุก 6-8 ชม. เมื่อปวด' },
+                { name: 'MTV', indication: 'เสริมวิตามินรวม', contraindication: 'แพ้ส่วนประกอบ', doseText: 'ตามคำแนะนำ', minDosePerKg: null, maxDosePerKg: null, dosePerKg: null, concentrationMg: null, concentrationMl: null, adminTime: 'วันละ 1 ครั้ง' },
+                { name: 'Amoxicillin', indication: 'การติดเชื้อแบคทีเรีย', contraindication: 'แพ้ยากลุ่ม Penicillin', doseText: '25-45 mg/kg/day', minDosePerKg: 25, maxDosePerKg: 45, dosePerKg: 35, concentrationMg: 125, concentrationMl: 5, adminTime: 'แบ่งให้วันละ 2-3 ครั้ง' },
+                { name: 'Amoxicillin+Clavulanic', indication: 'การติดเชื้อแบคทีเรียดื้อยา', contraindication: 'แพ้ Penicillin, ประวัติเป็นดีซ่านจากยา', doseText: '25-45 mg/kg/day*', minDosePerKg: 25, maxDosePerKg: 45, dosePerKg: 35, concentrationMg: 228.5, concentrationMl: 5, adminTime: 'แบ่งให้วันละ 2 ครั้ง' },
+                { name: 'Cefixime', indication: 'การติดเชื้อแบคทีเรีย', contraindication: 'แพ้ยากลุ่ม Cephalosporin', doseText: '8 mg/kg/day', minDosePerKg: 8, maxDosePerKg: 8, dosePerKg: 8, concentrationMg: 100, concentrationMl: 5, adminTime: 'วันละ 1-2 ครั้ง' }
+            ];
+
+            const ivDrugs = [
+                { name: 'Ampicillin', indication: 'ติดเชื้อแบคทีเรีย', contraindication: 'แพ้ Penicillin', doseText: '100-200 mg/kg/day', dosePerKg: 150, doseType: 'day', concentrationMg: 100, concentrationMl: 1, adminTime: 'Slow push / Drip' },
+                { name: 'Cefotaxime (Claforan)', indication: 'ติดเชื้อแบคทีเรียรุนแรง', contraindication: 'แพ้ Cephalosporin', doseText: '50-180 mg/kg/day', dosePerKg: 115, doseType: 'day', concentrationMg: 100, concentrationMl: 1, adminTime: 'Slow push 3-5 นาที / Drip' },
+                { name: 'Cefazolin', indication: 'ติดเชื้อแบคทีเรีย', contraindication: 'แพ้ Cephalosporin', doseText: '25-100 mg/kg/day', dosePerKg: 62.5, doseType: 'day', concentrationMg: 100, concentrationMl: 1, adminTime: 'Slow push 3-5 นาที' },
+                { name: 'Gentamicin', indication: 'ติดเชื้อแบคทีเรียแกรมลบ', contraindication: 'แพ้ยา, Myasthenia Gravis', doseText: '5-7.5 mg/kg/day', dosePerKg: 6, doseType: 'day', concentrationMg: 40, concentrationMl: 1, adminTime: 'IV drip > 30-60 นาที' },
+                { name: 'Clindamycin', indication: 'ติดเชื้อแบคทีเรีย (Anaerobe)', contraindication: 'แพ้ยา, ประวัติลำไส้อักเสบ', doseText: '20-40 mg/kg/day', dosePerKg: 30, doseType: 'day', concentrationMg: 150, concentrationMl: 1, adminTime: 'IV drip > 10-60 นาที' },
+                { name: 'Metronidazole', indication: 'ติดเชื้อ (Anaerobe, Protozoa)', contraindication: 'แพ้ยา, ไตรมาสแรกของการตั้งครรภ์', doseText: '30 mg/kg/day', dosePerKg: 30, doseType: 'day', concentrationMg: 5, concentrationMl: 1, adminTime: 'IV drip > 1 ชั่วโมง' },
+                { name: 'Dimenhydrinate', indication: 'เวียนศีรษะ, คลื่นไส้, อาเจียน', contraindication: 'แพ้ยา, ต้อหิน', doseText: '1.25 mg/kg/dose', dosePerKg: 1.25, doseType: 'dose', concentrationMg: 50, concentrationMl: 1, adminTime: 'Slow push 2 นาที' },
+                { name: 'Metoclopramide (Plasil)', indication: 'คลื่นไส้ อาเจียน, GERD', contraindication: 'GI obstruction, pheochromocytoma', doseText: '0.1-0.2 mg/kg/dose', dosePerKg: 0.15, doseType: 'dose', concentrationMg: 5, concentrationMl: 1, adminTime: 'Slow push 1-2 นาที, q6-8h' },
+                { name: 'Hyoscine (IV)', indication: 'ปวดเกร็งช่องท้อง', contraindication: 'ต้อหิน, ลำไส้อุดตัน', doseText: '0.3-0.6 mg/kg/day', dosePerKg: 0.45, doseType: 'day', concentrationMg: 20, concentrationMl: 1, adminTime: 'Slow push' },
+                { name: 'Hydrocortisone', indication: 'ภาวะช็อก, หอบหืดรุนแรง', contraindication: 'ติดเชื้อรา systemic', doseText: '4-8 mg/kg/dose', dosePerKg: 6, doseType: 'dose', concentrationMg: 50, concentrationMl: 1, adminTime: 'IV push' },
+                { name: 'Omeprazole', indication: 'กรดไหลย้อน, แผลในกระเพาะ', contraindication: 'แพ้ยา', doseText: '1 mg/kg/day', dosePerKg: 1, doseType: 'day', concentrationMg: 4, concentrationMl: 1, adminTime: 'IV drip > 20-30 นาที' },
+                { name: 'CPM (IV)', indication: 'อาการแพ้รุนแรง', contraindication: 'ต้อหิน, ต่อมลูกหมากโต', doseText: '0.35 mg/kg/day', dosePerKg: 0.35, doseType: 'day', concentrationMg: 10, concentrationMl: 1, adminTime: 'Slow push' },
+                { name: 'Dexamethasone', indication: 'ลดการอักเสบ, Croup', contraindication: 'ติดเชื้อรา systemic', doseText: '0.15-0.6 mg/kg/dose', dosePerKg: 0.3, doseType: 'dose', concentrationMg: 5, concentrationMl: 1, adminTime: 'IV push' },
+                { name: 'Adrenaline (Anaphylaxis)', indication: 'ภาวะแพ้รุนแรง (Anaphylaxis)', contraindication: 'ไม่มีข้อห้ามในภาวะฉุกเฉิน', doseText: '0.01 mg/kg (max 0.5 mg)', dosePerKg: 0.01, doseType: 'dose', concentrationMg: 1, concentrationMl: 1, adminTime: 'IM (Intramuscular)' }
+            ];
+
+            const ivFluidBaseTypes = ["D/NSS", "D/N/2", "D/N/3", "D/N/4", "D/N/5", "D/W", "NSS", "Acetar", "LRS"];
+            const ivStockFluidOptions = ["0.9% NaCl", "0.45% NaCl", "5% D/W", "10% D/W", "5% D/NSS", "5% D/N/2", "5% D/N/3", "5% D/N/4", "5% D/N/5", "10% D/N/4", "10% D/N/5", "LRS", "Acetar"];
+
+            let currentWeight = null;
+            let symptomImageBase64 = null;
+            let drugImageBase64 = null;
+
+            function populateOralDrugTable() {
+                const tableBody = document.getElementById('drug-table-body');
+                if (!tableBody) return;
+                tableBody.innerHTML = '';
+                oralDrugs.forEach((drug, index) => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-sky-50/50 transition-colors';
+                    let doseTextDisplay = drug.doseText + (drug.name.includes('Clavulanic') ? ' *คิดตาม Amoxicillin' : '');
+                    row.innerHTML = `<td class="p-3 font-bold text-zinc-800">${drug.name}</td><td class="p-3 text-zinc-600">${drug.indication}</td><td class="p-3 text-rose-600 font-semibold">${drug.contraindication}</td><td class="p-3 text-zinc-600">${doseTextDisplay}</td><td class="p-3 font-semibold text-zinc-700" id="dose-range-output-${index}">-</td><td class="p-3 font-bold text-sky-700" id="mg-output-${index}">-</td><td class="p-3 font-bold text-sky-700" id="ml-output-${index}">-</td><td class="p-3 text-zinc-600">${drug.adminTime}</td>`;
+                    tableBody.appendChild(row);
+                });
+            }
+
+            function populateIvDrugTable() {
+                const tableBody = document.getElementById('iv-drug-table-body');
+                if (!tableBody) return;
+                tableBody.innerHTML = '';
+                ivDrugs.forEach((drug, index) => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-cyan-50/50 transition-colors';
+                    row.innerHTML = `<td class="p-3 font-bold text-zinc-800">${drug.name}</td><td class="p-3 text-zinc-600">${drug.indication}</td><td class="p-3 text-rose-600 font-semibold">${drug.contraindication}</td><td class="p-3 text-zinc-600">${drug.doseText}</td><td class="p-3 font-bold text-cyan-700" id="iv-mg-output-${index}">-</td><td class="p-3 font-bold text-cyan-700" id="iv-ml-output-${index}">-</td><td class="p-3 text-zinc-600">${drug.adminTime}</td>`;
+                    tableBody.appendChild(row);
+                });
+            }
+
+            function masterWeightUpdate(newWeightStr) {
+                const weight = parseFloat(newWeightStr) || null;
+                currentWeight = weight;
+
+                const mainWeightInput = document.getElementById('main-weight-input');
+                const fluidWeightInput = document.getElementById('fluid-weight');
+
+                if (document.activeElement !== mainWeightInput) mainWeightInput.value = weight || '';
+                if (document.activeElement !== fluidWeightInput) fluidWeightInput.value = weight || '';
+
+                calculateAllDoses();
+                calculateMaintenanceFluid();
+            }
+
+            function calculateAllDoses() {
+                if (!currentWeight || currentWeight <= 0) {
+                    resetAllCalculations();
+                    return;
+                }
+                oralDrugs.forEach((drug, index) => {
+                    const doseRangeOutput = document.getElementById(`dose-range-output-${index}`);
+                    const mgOutput = document.getElementById(`mg-output-${index}`);
+                    const mlOutput = document.getElementById(`ml-output-${index}`);
+                    if (!doseRangeOutput || !mgOutput || !mlOutput) return;
+                    if (drug.dosePerKg === null) {
+                        doseRangeOutput.textContent = 'N/A'; mgOutput.textContent = '-'; mlOutput.textContent = '-'; return;
+                    }
+                    const minMg = currentWeight * drug.minDosePerKg;
+                    const maxMg = currentWeight * drug.maxDosePerKg;
+                    doseRangeOutput.textContent = `${minMg.toFixed(2)} - ${maxMg.toFixed(2)} mg`;
+                    const totalMgDose = currentWeight * drug.dosePerKg;
+                    mgOutput.textContent = `${totalMgDose.toFixed(2)} mg`;
+                    if (drug.concentrationMg && drug.concentrationMl) {
+                        const volumeMl = (totalMgDose / drug.concentrationMg) * drug.concentrationMl;
+                        mlOutput.innerHTML = `<span class="text-sm font-extrabold">${volumeMl.toFixed(2)} ml</span> <span class="text-[11px] text-zinc-500">(${(volumeMl / 5).toFixed(2)} ช้อนชา)</span>`;
+                    } else { mlOutput.textContent = 'N/A'; }
+                });
+                ivDrugs.forEach((drug, index) => {
+                    const mgOutput = document.getElementById(`iv-mg-output-${index}`);
+                    const mlOutput = document.getElementById(`iv-ml-output-${index}`);
+                    if (!mgOutput || !mlOutput) return;
+                    const totalMgDose = currentWeight * drug.dosePerKg;
+                    mgOutput.textContent = `${totalMgDose.toFixed(2)} mg${drug.doseType === 'day' ? '/วัน' : '/dose'}`;
+                    if (drug.concentrationMg && drug.concentrationMl) {
+                        const volumeMl = (totalMgDose / drug.concentrationMg) * drug.concentrationMl;
+                        mlOutput.textContent = `${volumeMl.toFixed(2)} ml`;
+                    } else { mlOutput.textContent = 'N/A'; }
+                });
+                updateSummary(currentWeight);
+            }
+
+            function resetAllCalculations() {
+                oralDrugs.forEach((_, index) => {
+                    const range = document.getElementById(`dose-range-output-${index}`);
+                    const mg = document.getElementById(`mg-output-${index}`);
+                    const ml = document.getElementById(`ml-output-${index}`);
+                    if (range) range.textContent = '-';
+                    if (mg) mg.textContent = '-';
+                    if (ml) ml.textContent = '-';
+                });
+                ivDrugs.forEach((_, index) => {
+                    const mg = document.getElementById(`iv-mg-output-${index}`);
+                    const ml = document.getElementById(`iv-ml-output-${index}`);
+                    if (mg) mg.textContent = '-';
+                    if (ml) ml.textContent = '-';
+                });
+                updateSummary(null);
+            }
+
+            function updateSummary(weight) {
+                const summaryOutput = document.getElementById('summary-output');
+                if (!summaryOutput) return;
+                if (!weight || weight <= 0) {
+                    summaryOutput.innerHTML = '<p class="text-xs text-zinc-400">กรุณากรอกน้ำหนักเพื่อดูสรุปขนาดยาทั้งหมด...</p>';
+                    return;
+                }
+                let summaryHTML = '';
+                oralDrugs.forEach((drug, index) => {
+                    const mlOutput = document.getElementById(`ml-output-${index}`);
+                    if (drug.dosePerKg !== null && mlOutput && mlOutput.textContent !== '-') {
+                        summaryHTML += `<div class="flex justify-between items-center p-2.5 bg-indigo-50/80 rounded-xl text-xs"><span class="font-semibold text-indigo-900">${drug.name}:</span><span class="font-bold text-indigo-700">${mlOutput.innerHTML}</span></div>`;
+                    }
+                });
+                ivDrugs.forEach((drug, index) => {
+                    const mlOutput = document.getElementById(`iv-ml-output-${index}`);
+                    if (mlOutput && mlOutput.textContent !== '-') {
+                        summaryHTML += `<div class="flex justify-between items-center p-2.5 bg-cyan-50/80 rounded-xl text-xs"><span class="font-semibold text-cyan-900">${drug.name}:</span><span class="font-bold text-cyan-700">${mlOutput.textContent}</span></div>`;
+                    }
+                });
+                summaryOutput.innerHTML = summaryHTML || '<p class="text-xs text-zinc-400">ไม่สามารถคำนวณได้</p>';
+            }
+
+            function calculateMaintenanceFluid() {
+                const weight = parseFloat(document.getElementById('fluid-weight')?.value);
+                const age = parseFloat(document.getElementById('fluid-age')?.value);
+                const rateResult = document.getElementById('fluid-rate-result');
+                const detailsResult = document.getElementById('fluid-details-result');
+                if (!rateResult || !detailsResult) return;
+
+                if (!weight || weight <= 0) {
+                    rateResult.textContent = '- ml/hr';
+                    detailsResult.innerHTML = '<p class="text-zinc-400">กรุณากรอกน้ำหนัก...</p>';
+                    return;
+                }
+
+                let dailyVolume = (weight <= 10) ? weight * 100 : (weight <= 20) ? 1000 + (weight - 10) * 50 : 1500 + (weight - 20) * 20;
+                rateResult.textContent = `${(dailyVolume / 24).toFixed(2)} ml/hr`;
+                let fluidType = (age < 1) ? "10%DW หรือ 5%D/N/3" : (weight > 20) ? "5%D/NSS หรือ LRS" : "5%D/N/2";
+                detailsResult.innerHTML = `<p><strong>ปริมาณสารน้ำต่อวัน:</strong> <span class="font-bold text-amber-700">${dailyVolume.toFixed(2)} ml/day</span></p><p class="mt-1"><strong>ชนิดสารน้ำที่แนะนำ:</strong> <span class="font-bold text-amber-700">${fluidType}</span></p><p class="text-[11px] mt-1.5 text-zinc-400">คำนวณตามสูตร Holliday-Segar (เป็นการคำนวณเบื้องต้น โปรดปรับตามสภาวะผู้ป่วย)</p>`;
+            }
+
+            function populateFluidMixerDropdowns() {
+                const desiredTypeSelect = document.getElementById('mix-desired-type');
+                const stockFluidSelect = document.getElementById('mix-stock-fluid');
+                const volumeSelect = document.getElementById('mix-desired-volume');
+                if (!desiredTypeSelect || !stockFluidSelect || !volumeSelect) return;
+
+                desiredTypeSelect.innerHTML = '';
+                stockFluidSelect.innerHTML = '';
+                volumeSelect.innerHTML = '';
+
+                ivFluidBaseTypes.forEach(fluid => desiredTypeSelect.add(new Option(fluid, fluid)));
+                ivStockFluidOptions.forEach(fluid => stockFluidSelect.add(new Option(fluid, fluid)));
+                ['1000 ml', '500 ml', '250 ml', '100 ml'].forEach(vol => volumeSelect.add(new Option(vol, vol)));
+            }
+
+            function handleImageUpload(fileInput, previewElement, placeholderElement, setBase64Callback, clearBtn) {
+                if (fileInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewElement.src = e.target.result;
+                        previewElement.classList.remove('hidden');
+                        placeholderElement.classList.add('hidden');
+                        clearBtn.classList.remove('hidden');
+                        setBase64Callback(e.target.result.split(',')[1]);
+                    };
+                    reader.readAsDataURL(fileInput.files[0]);
+                }
+            }
+
+            function clearImage(previewElement, placeholderElement, setBase64Callback, clearBtn, fileInput) {
+                previewElement.src = '';
+                previewElement.classList.add('hidden');
+                placeholderElement.classList.remove('hidden');
+                clearBtn.classList.add('hidden');
+                fileInput.value = '';
+                setBase64Callback(null);
+            }
+
+            async function callKsmedGeminiAPI(payload, resultContainer) {
+                const apiKey = getGeminiApiKey();
+                if (!apiKey) {
+                    resultContainer.innerHTML = `<div class="text-center py-2"><p class="text-amber-600 font-bold mb-1">กรุณาตั้งค่า Gemini API Key ที่ไอคอนฟันเฟืองมุมขวาบน</p><button onclick="document.getElementById('open-api-modal-btn').click()" class="px-4 py-1.5 rounded-full bg-zinc-900 text-white text-xs">ตั้งค่า API Key</button></div>`;
+                    return null;
+                }
+                resultContainer.innerHTML = '<div class="loader"></div><p class="text-center text-zinc-500">AI กำลังประมวลผล...</p>';
+                try {
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+                    const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                    if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+                    const result = await response.json();
+                    if (result.candidates?.[0]?.content?.parts) {
+                        return result.candidates[0].content.parts[0].text;
+                    } else { throw new Error("ไม่พบข้อมูลที่ต้องการจาก AI"); }
+                } catch (error) {
+                    console.error("AI Search Error:", error);
+                    resultContainer.innerHTML = `<p class="text-rose-500 font-semibold">เกิดข้อผิดพลาด: ${error.message}</p>`;
+                    return null;
+                }
+            }
+
+            async function handleAiMixFluidSearch() {
+                const percent = document.getElementById('mix-desired-percent').value;
+                const type = document.getElementById('mix-desired-type').value;
+                const volume = document.getElementById('mix-desired-volume').value;
+                const stockFluid = document.getElementById('mix-stock-fluid').value;
+                const resultContainer = document.getElementById('ai-mix-result');
+
+                if (!percent || !type || !volume || !stockFluid) {
+                    resultContainer.innerHTML = '<p class="text-rose-500 font-semibold">กรุณากรอกข้อมูลให้ครบทุกช่อง</p>';
+                    return;
+                }
+                const desiredFluid = `${percent}% ${type}`;
+                const prompt = `ในฐานะเภสัชกร โปรดคำนวณและอธิบายวิธีการเตรียมสารน้ำ '${desiredFluid}' ปริมาณ ${volume} โดยใช้สารน้ำตั้งต้นคือ '${stockFluid}' และสารละลายเข้มข้นอื่นๆ ที่มีในโรงพยาบาล (เช่น 50% Glucose, KCl). ตอบตามโครงสร้างนี้: 1. **วิธีการผสม**: 2. **รายละเอียดส่วนประกอบ**: 3. **ข้อควรระวัง**:`;
+
+                const payload = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
+                const text = await callKsmedGeminiAPI(payload, resultContainer);
+                if (text) {
+                    let html = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+                    html = html.replace(/(1\.\s*<strong>.*?<\/strong>.*?)(?=<br>2\.|<br><br>|$)/s, '<div class="highlight-red">$1</div>');
+                    resultContainer.innerHTML = html;
+                }
+            }
+
+            async function handleAiSymptomSearch() {
+                const symptoms = document.getElementById('ai-symptom-input').value.trim();
+                const resultContainer = document.getElementById('ai-symptom-result');
+
+                if (symptoms === "" && !symptomImageBase64) {
+                    resultContainer.innerHTML = '<p class="text-rose-500 font-semibold">กรุณาป้อนอาการหรือแนบรูปภาพ</p>';
+                    return;
+                }
+
+                let promptText = (symptoms === "" && symptomImageBase64) ?
+                    `จากรูปภาพอาการของผู้ป่วย, โปรดให้ข้อมูลเบื้องต้นสำหรับบุคลากรทางการแพทย์ ตามหัวข้อ: 1. **การประเมินและการรักษาเบื้องต้น**: 2. **ยาที่แนะนำให้ใช้**: 3. **คำแนะนำสำหรับผู้ป่วย**: 4. **ที่มาของข้อมูล (APA 7)**:` :
+                    `สำหรับผู้ป่วยที่มีอาการ: '${symptoms}', และ/หรือรูปภาพที่แนบมา, โปรดให้ข้อมูลเบื้องต้นสำหรับบุคลากรทางการแพทย์ ตามหัวข้อ: 1. **การประเมินและการรักษาเบื้องต้น**: 2. **ยาที่แนะนำให้ใช้**: 3. **คำแนะนำสำหรับผู้ป่วย**: 4. **ที่มาของข้อมูล (APA 7)**:`;
+
+                const parts = [{ text: promptText }];
+                if (symptomImageBase64) {
+                    parts.push({ inlineData: { mimeType: "image/jpeg", data: symptomImageBase64 } });
+                }
+
+                const payload = { contents: [{ role: "user", parts: parts }] };
+                const text = await callKsmedGeminiAPI(payload, resultContainer);
+
+                if (text) {
+                    let html = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+                    html = html.replace(/(2\.\s*<strong>.*?<\/strong>.*?)(?=<br>3\.|<br><br>|$)/s, '<div class="highlight-red">$1</div>');
+                    resultContainer.innerHTML = html;
+                }
+            }
+
+            async function handleAiDrugSearch() {
+                let drugName = document.getElementById('ai-drug-input').value.trim();
+                const resultContainer = document.getElementById('ai-result-container');
+
+                if (drugName === "" && !drugImageBase64) {
+                    resultContainer.innerHTML = '<p class="text-rose-500 font-semibold">กรุณาพิมพ์ชื่อยา หรือ แนบรูปภาพยา</p>';
+                    return;
+                }
+
+                if (drugImageBase64 && !drugName) {
+                    const id_prompt = "จากรูปภาพนี้ นี่คือยาอะไร? ตอบเฉพาะชื่อสามัญ (Generic name) และ/หรือชื่อการค้า (Brand name) เท่านั้น";
+                    const id_payload = { contents: [{ role: "user", parts: [{ text: id_prompt }, { inlineData: { mimeType: "image/jpeg", data: drugImageBase64 } }] }] };
+                    const identifiedName = await callKsmedGeminiAPI(id_payload, resultContainer);
+                    if (identifiedName) {
+                        drugName = identifiedName.split('\n')[0].trim();
+                        document.getElementById('ai-drug-input').value = drugName;
+                    } else { return; }
+                }
+
+                if (!drugName) {
+                    resultContainer.innerHTML = '<p class="text-rose-500 font-semibold">ไม่สามารถระบุชื่อยาได้</p>';
+                    return;
+                }
+
+                const detail_prompt = `สำหรับยา '${drugName}', โปรดให้ข้อมูลทางการแพทย์โดยละเอียดสำหรับบุคลากรทางการแพทย์ในหัวข้อ: 1. **ข้อบ่งใช้**: 2. **วิธีการเตรียมและผสมยา**: 3. **วิธีการบริหารยา**: 4. **คำแนะนำสำหรับผู้ป่วย**: 5. **การเฝ้าระวัง**: 6. **ผลข้างเคียง**: 7. **ยาแก้พิษ (Antidote)**: 8. **ที่มาของข้อมูล (APA 7)**:`;
+                const detail_payload = { contents: [{ role: "user", parts: [{ text: detail_prompt }] }] };
+                const text = await callKsmedGeminiAPI(detail_payload, resultContainer);
+
+                if (text) {
+                    let html = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+                    html = html.replace(/(2\.\s*<strong>.*?<\/strong>.*?)(?=<br>3\.|<br><br>|$)/s, '<div class="highlight-red">$1</div>');
+                    html = html.replace(/(3\.\s*<strong>.*?<\/strong>.*?)(?=<br>4\.|<br><br>|$)/s, '<div class="highlight-red">$1</div>');
+                    resultContainer.innerHTML = html;
+                }
+            }
+
+            function clearAllData() {
+                masterWeightUpdate('');
+                document.getElementById('fluid-age').value = '';
+                document.getElementById('ai-symptom-input').value = '';
+                clearImage(document.getElementById('symptom-image-preview'), document.getElementById('symptom-image-placeholder'), (val) => { symptomImageBase64 = val; }, document.getElementById('clear-symptom-image'), document.getElementById('symptom-image-input'));
+                document.getElementById('ai-symptom-result').innerHTML = 'ผลการวิเคราะห์เบื้องต้นจะแสดงที่นี่...';
+                document.getElementById('ai-drug-input').value = '';
+                clearImage(document.getElementById('drug-image-preview'), document.getElementById('drug-image-placeholder'), (val) => { drugImageBase64 = val; }, document.getElementById('clear-drug-image'), document.getElementById('drug-image-input'));
+                document.getElementById('ai-result-container').innerHTML = 'ผลการค้นหาจะแสดงที่นี่...';
+                document.getElementById('mix-desired-percent').value = '';
+                document.getElementById('ai-mix-result').innerHTML = 'ผลการคำนวณจะแสดงที่นี่...';
+            }
+
+            populateOralDrugTable();
+            populateIvDrugTable();
+            populateFluidMixerDropdowns();
+
+            document.getElementById('main-weight-input')?.addEventListener('input', (e) => masterWeightUpdate(e.target.value));
+            document.getElementById('fluid-weight')?.addEventListener('input', (e) => masterWeightUpdate(e.target.value));
+            document.getElementById('clear-all-btn')?.addEventListener('click', clearAllData);
+            document.getElementById('fluid-age')?.addEventListener('input', calculateMaintenanceFluid);
+            document.getElementById('ai-mix-btn')?.addEventListener('click', handleAiMixFluidSearch);
+
+            const symptomFileInput = document.getElementById('symptom-image-input');
+            document.getElementById('symptom-upload-btn')?.addEventListener('click', () => { symptomFileInput.removeAttribute('capture'); symptomFileInput.click(); });
+            symptomFileInput?.addEventListener('change', function() { handleImageUpload(this, document.getElementById('symptom-image-preview'), document.getElementById('symptom-image-placeholder'), (base64) => { symptomImageBase64 = base64; }, document.getElementById('clear-symptom-image')); });
+            document.getElementById('clear-symptom-image')?.addEventListener('click', () => clearImage(document.getElementById('symptom-image-preview'), document.getElementById('symptom-image-placeholder'), (val) => { symptomImageBase64 = val; }, document.getElementById('clear-symptom-image'), symptomFileInput));
+
+            const drugFileInput = document.getElementById('drug-image-input');
+            document.getElementById('drug-upload-btn')?.addEventListener('click', () => { drugFileInput.removeAttribute('capture'); drugFileInput.click(); });
+            drugFileInput?.addEventListener('change', function() { handleImageUpload(this, document.getElementById('drug-image-preview'), document.getElementById('drug-image-placeholder'), (base64) => { drugImageBase64 = base64; }, document.getElementById('clear-drug-image')); });
+            document.getElementById('clear-drug-image')?.addEventListener('click', () => clearImage(document.getElementById('drug-image-preview'), document.getElementById('drug-image-placeholder'), (val) => { drugImageBase64 = val; }, document.getElementById('clear-drug-image'), drugFileInput));
+
+            document.getElementById('ai-symptom-btn')?.addEventListener('click', handleAiSymptomSearch);
+            document.getElementById('ai-search-btn')?.addEventListener('click', handleAiDrugSearch);
+            document.getElementById('symptom-capture-btn')?.addEventListener('click', () => { symptomFileInput.setAttribute('capture', 'environment'); symptomFileInput.click(); });
+            document.getElementById('drug-capture-btn')?.addEventListener('click', () => { drugFileInput.setAttribute('capture', 'environment'); drugFileInput.click(); });
+        });
+    </script>
+</body>
+</html>
