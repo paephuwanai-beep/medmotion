@@ -71,7 +71,7 @@
             box-shadow: 0 22px 45px -12px rgba(99, 102, 241, 0.14);
         }
 
-        /* 3D AI Bot Mascot (Matching Reference Image) */
+        /* 3D AI Bot Mascot */
         .bot-wrapper {
             position: relative;
             width: 116px;
@@ -117,7 +117,6 @@
             border: 2px solid rgba(255,255,255,0.9);
         }
 
-        /* Speech bubble tail on bot */
         .bot-head::after {
             content: '';
             position: absolute;
@@ -196,7 +195,7 @@
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* Floating Bottom Dock (Matching Reference Image) */
+        /* Floating Bottom Dock */
         .bottom-dock-container {
             position: fixed;
             bottom: 20px;
@@ -245,7 +244,6 @@
             box-shadow: 0 8px 18px rgba(20, 21, 26, 0.28);
         }
 
-        /* Center Purple AI/KSMED Button */
         .dock-btn-center {
             width: 54px;
             height: 54px;
@@ -327,7 +325,7 @@
     <div class="ambient-orb orb-2"></div>
     <div class="ambient-orb orb-3"></div>
 
-    <!-- Top App Bar (Clean Banking/Health App Style) -->
+    <!-- Top App Bar -->
     <header class="sticky top-0 z-30 px-4 pt-4 pb-2">
         <div class="max-w-3xl mx-auto flex items-center justify-between">
             <button id="top-back-btn" class="w-11 h-11 rounded-full bg-white/85 backdrop-blur-md border border-white shadow-sm flex items-center justify-center text-zinc-700 hover:scale-105 transition-transform">
@@ -358,7 +356,6 @@
 
         <!-- 1. HOME / DASHBOARD SECTION -->
         <section id="home-section" class="main-section active space-y-6">
-            <!-- Hero Mascot & Greeting -->
             <div class="text-center pt-2 pb-1">
                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/70 border border-white text-xs font-medium text-zinc-600 mb-3 shadow-xs">
                     <i class="fa-solid fa-wand-magic-sparkles text-indigo-500"></i> AI Clinical Assistant
@@ -368,7 +365,6 @@
                     <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-500">AI พร้อมช่วยบริหารยา</span>
                 </h1>
 
-                <!-- 3D Animated Robot Mascot -->
                 <div class="mt-5 mb-2 cursor-pointer" onclick="document.getElementById('nav-guide').click()">
                     <div class="bot-wrapper">
                         <div class="bot-aura"></div>
@@ -383,7 +379,6 @@
                 </div>
             </div>
 
-            <!-- Clinical Overview Card (Inspired by Health Overview Gauge Card) -->
             <div class="soft-card p-6 relative overflow-hidden">
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-base font-bold text-zinc-800">Clinical Tools Overview</h2>
@@ -392,7 +387,6 @@
                     </button>
                 </div>
 
-                <!-- Semi-Circle Progress Gauge -->
                 <div class="relative flex flex-col items-center justify-center my-2">
                     <svg class="w-56 h-32 overflow-visible" viewBox="0 0 200 110">
                         <defs>
@@ -411,7 +405,6 @@
                     </div>
                 </div>
 
-                <!-- 3 Mini Metric Cards (Matching Heart / Sleep / Stress Row) -->
                 <div class="grid grid-cols-3 gap-2.5 mt-4">
                     <div onclick="document.getElementById('nav-guide').click()" class="cursor-pointer bg-rose-50/80 hover:bg-rose-100/80 transition-colors p-3 rounded-2xl border border-rose-100">
                         <div class="flex items-center gap-1.5 text-rose-500 text-xs font-medium mb-1">
@@ -436,7 +429,6 @@
                 </div>
             </div>
 
-            <!-- 4 Quick Menu Cards -->
             <div class="grid grid-cols-2 gap-3.5">
                 <div id="menu-guide" class="soft-card interactive-card p-5 cursor-pointer flex flex-col justify-between">
                     <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl mb-3">
@@ -480,7 +472,7 @@
             </div>
         </section>
 
-        <!-- 2. DRUG ADMINISTRATION GUIDE SECTION (Inspired by Center Screen "How can I help you today?") -->
+        <!-- 2. DRUG ADMINISTRATION GUIDE SECTION -->
         <section id="guide-section" class="main-section space-y-5">
             <div class="text-center pt-1">
                 <div class="bot-wrapper scale-90">
@@ -498,15 +490,13 @@
                 </h2>
             </div>
 
-            <!-- Suggestion Chips -->
-            <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar justify-start sm:justify-center">
+            <div class="flex gap-2 overflow-x-auto pb-1 justify-start sm:justify-center">
                 <button type="button" onclick="quickSearchDrug('Ceftriaxone')" class="px-4 py-2 rounded-full bg-white/85 border border-white text-xs font-medium text-zinc-700 shadow-xs hover:bg-indigo-50 whitespace-nowrap transition-colors">Ceftriaxone</button>
                 <button type="button" onclick="quickSearchDrug('Paracetamol IV')" class="px-4 py-2 rounded-full bg-white/85 border border-white text-xs font-medium text-zinc-700 shadow-xs hover:bg-indigo-50 whitespace-nowrap transition-colors">Paracetamol IV</button>
                 <button type="button" onclick="quickSearchDrug('Morphine')" class="px-4 py-2 rounded-full bg-white/85 border border-white text-xs font-medium text-zinc-700 shadow-xs hover:bg-indigo-50 whitespace-nowrap transition-colors">Morphine</button>
                 <button type="button" onclick="quickSearchDrug('Meropenem')" class="px-4 py-2 rounded-full bg-white/85 border border-white text-xs font-medium text-zinc-700 shadow-xs hover:bg-indigo-50 whitespace-nowrap transition-colors">Meropenem (AI)</button>
             </div>
 
-            <!-- Prompt Input Box (Matching "Ask anything..." box in Reference Image) -->
             <div class="soft-card p-4">
                 <div class="flex items-center justify-between text-[11px] text-zinc-400 px-1 mb-2">
                     <span>ฐานข้อมูลยาฉีดคลินิก</span>
@@ -629,7 +619,7 @@
 
     </main>
 
-    <!-- Floating Bottom Navigation Bar (Matching Reference Image) -->
+    <!-- Floating Bottom Navigation Bar -->
     <div class="bottom-dock-container">
         <nav class="bottom-dock">
             <button id="nav-home" title="หน้าแรก" class="dock-btn active">
@@ -650,9 +640,9 @@
         </nav>
     </div>
 
-    <!-- Gemini API Key Settings Modal (For GitHub Pages Usage) -->
+    <!-- Gemini API Key Settings Modal -->
     <div id="api-modal" class="fixed inset-0 z-50 hidden bg-zinc-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="soft-card w-full max-w-md p-6 animate-fade-in">
+        <div class="soft-card w-full max-w-md p-6">
             <div class="flex items-center justify-between mb-3">
                 <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
                     <i class="fa-solid fa-key text-violet-500"></i> ตั้งค่า Gemini API Key
@@ -719,7 +709,6 @@
             }
         };
 
-        // Helper to get API key stored by user on GitHub Pages
         function getGeminiApiKey() {
             return localStorage.getItem('medadmin_gemini_api_key') || '';
         }
@@ -822,7 +811,6 @@
                 const activeNav = document.getElementById(activeNavId);
                 if (activeNav) activeNav.classList.add('active');
 
-                // Change top-left button icon based on section
                 if (sectionId === 'home-section') {
                     topBackBtn.innerHTML = '<i class="fa-solid fa-bars-staggered text-sm"></i>';
                 } else {
@@ -834,7 +822,7 @@
 
             topBackBtn.addEventListener('click', () => showSection('home-section'));
 
-            // --- DISPLAY DRUG INFO (CHAT BUBBLE / CARD STYLE) ---
+            // --- DISPLAY DRUG INFO ---
             function displayDrugInfo(drug, fromAI = false) {
                 const aiInfoBlock = fromAI ? `
                     <div class="mt-4 p-3.5 bg-indigo-50/80 border border-indigo-100 rounded-2xl text-xs text-indigo-800 space-y-2">
@@ -999,7 +987,7 @@
                 }
                 const result = (desired / availableDose) * availableVol;
                 calculationResultDiv.innerHTML = `
-                    <div class="p-5 rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 animate-fade-in">
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200">
                         <p class="text-xs font-semibold text-emerald-700">ปริมาณยาที่ต้องดูดใช้</p>
                         <p class="text-4xl font-extrabold text-emerald-800 mt-1">${result.toFixed(2)} <span class="text-lg font-bold">ml</span></p>
                     </div>`;
@@ -1190,7 +1178,7 @@
             showSection('home-section');
 
             // =========================================================================
-            // KSMED PEDIATRIC MODULE (100% FUNCTIONALITY PRESERVED WITH NEW UI)
+            // KSMED PEDIATRIC MODULE
             // =========================================================================
             const ksmedSection = document.getElementById('ksmed-section');
             ksmedSection.innerHTML = `
@@ -1199,7 +1187,6 @@
                     <h2 class="text-2xl font-bold text-zinc-900 mt-2">คำนวณยาและสารน้ำเด็ก</h2>
                 </div>
 
-                <!-- Weight Input & Summary -->
                 <div class="soft-card p-5 space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-indigo-600 mb-1.5"><i class="fa-solid fa-weight-scale mr-1"></i> 1. กรอกน้ำหนักผู้ป่วยเด็ก (kg)</label>
@@ -1218,7 +1205,6 @@
                     </div>
                 </div>
 
-                <!-- Oral Drugs Table -->
                 <div class="soft-card p-5">
                     <h3 class="text-base font-bold text-sky-700 mb-3 flex items-center gap-2">
                         <i class="fa-solid fa-pills"></i> ตารางคำนวณยาน้ำสำหรับเด็ก
@@ -1242,7 +1228,6 @@
                     </div>
                 </div>
 
-                <!-- IV Drugs Table -->
                 <div class="soft-card p-5">
                     <h3 class="text-base font-bold text-cyan-700 mb-3 flex items-center gap-2">
                         <i class="fa-solid fa-syringe"></i> ตารางคำนวณยาฉีดสำหรับเด็ก
@@ -1265,7 +1250,6 @@
                     </div>
                 </div>
 
-                <!-- Maintenance Fluid -->
                 <div class="soft-card p-5 space-y-4">
                     <h3 class="text-base font-bold text-amber-700 flex items-center gap-2">
                         <i class="fa-solid fa-droplet"></i> สารน้ำเด็ก (Maintenance Fluid)
@@ -1289,7 +1273,6 @@
                     </div>
                 </div>
 
-                <!-- AI Fluid Mixer -->
                 <div class="soft-card p-5 space-y-4">
                     <h3 class="text-base font-bold text-rose-600 flex items-center gap-2">
                         <i class="fa-solid fa-vial-circle-check"></i> คำนวณการผสมสารน้ำด้วย AI
@@ -1320,7 +1303,6 @@
                     </div>
                 </div>
 
-                <!-- AI Symptom & AI Drug Deep Search -->
                 <div class="grid grid-cols-1 gap-5">
                     <div class="soft-card p-5 space-y-3">
                         <h3 class="text-base font-bold text-purple-600 flex items-center gap-2">
