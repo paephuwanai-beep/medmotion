@@ -2800,7 +2800,7 @@
                 { name: 'Amoxicillin', indication: 'การติดเชื้อแบคทีเรีย', contraindication: 'แพ้ยากลุ่ม Penicillin', doseText: '25-45 mg/kg/day', minDosePerKg: 25, maxDosePerKg: 45, dosePerKg: 35, concentrationMg: 125, concentrationMl: 5, adminTime: 'แบ่งให้วันละ 2-3 ครั้ง' },
                 { name: 'Amoxicillin+Clavulanic', indication: 'การติดเชื้อแบคทีเรียดื้อยา', contraindication: 'แพ้ Penicillin, ประวัติเป็นดีซ่านจากยา', doseText: '25-45 mg/kg/day*', minDosePerKg: 25, maxDosePerKg: 45, dosePerKg: 35, concentrationMg: 228.5, concentrationMl: 5, adminTime: 'แบ่งให้วันละ 2 ครั้ง' },
                 { name: 'Cefixime', indication: 'การติดเชื้อแบคทีเรีย', contraindication: 'แพ้ยากลุ่ม Cephalosporin', doseText: '8 mg/kg/day', minDosePerKg: 8, maxDosePerKg: 8, dosePerKg: 8, concentrationMg: 100, concentrationMl: 5, adminTime: 'วันละ 1-2 ครั้ง' }
-            ];
+            ].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 
             const ivDrugs = [
                 { name: 'Ampicillin', indication: 'ติดเชื้อแบคทีเรีย', contraindication: 'แพ้ Penicillin', doseText: '100-200 mg/kg/day', dosePerKg: 150, doseType: 'day', concentrationMg: 100, concentrationMl: 1, adminTime: 'Slow push / Drip' },
@@ -2817,7 +2817,7 @@
                 { name: 'CPM (IV)', indication: 'อาการแพ้รุนแรง', contraindication: 'ต้อหิน, ต่อมลูกหมากโต', doseText: '0.35 mg/kg/day', dosePerKg: 0.35, doseType: 'day', concentrationMg: 10, concentrationMl: 1, adminTime: 'Slow push' },
                 { name: 'Dexamethasone', indication: 'ลดการอักเสบ, Croup', contraindication: 'ติดเชื้อรา systemic', doseText: '0.15-0.6 mg/kg/dose', dosePerKg: 0.3, doseType: 'dose', concentrationMg: 5, concentrationMl: 1, adminTime: 'IV push' },
                 { name: 'Adrenaline (Anaphylaxis)', indication: 'ภาวะแพ้รุนแรง (Anaphylaxis)', contraindication: 'ไม่มีข้อห้ามในภาวะฉุกเฉิน', doseText: '0.01 mg/kg (max 0.5 mg)', dosePerKg: 0.01, doseType: 'dose', concentrationMg: 1, concentrationMl: 1, adminTime: 'IM (Intramuscular)' }
-            ];
+            ].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 
             const ivFluidBaseTypes = ["D/NSS", "D/N/2", "D/N/3", "D/N/4", "D/N/5", "D/W", "NSS", "Acetar", "LRS"];
             const ivStockFluidOptions = ["0.9% NaCl", "0.45% NaCl", "5% D/W", "10% D/W", "5% D/NSS", "5% D/N/2", "5% D/N/3", "5% D/N/4", "5% D/N/5", "10% D/N/4", "10% D/N/5", "LRS", "Acetar"];
