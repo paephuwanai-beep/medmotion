@@ -2597,6 +2597,20 @@
                         </div>
                     </div>
 
+                    <!-- Live Search Box for Pediatric Drugs -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <label for="ksmed-drug-search-input" class="block text-xs font-bold text-indigo-600 mb-1.5">
+                            <i class="fa-solid fa-magnifying-glass mr-1"></i> ค้นหาชื่อยาเด็ก (กรองยาน้ำและยาฉีดทันที)
+                        </label>
+                        <div class="relative flex items-center">
+                            <i class="fa-solid fa-pills text-indigo-400 text-sm absolute left-4 pointer-events-none"></i>
+                            <input type="text" id="ksmed-drug-search-input" autocomplete="off" placeholder="พิมพ์ชื่อยา เช่น Paracetamol, Cefotaxime, ลดไข้..." class="w-full pill-input pl-10 pr-10 text-sm font-medium text-zinc-800">
+                            <button type="button" id="ksmed-clear-search-btn" class="hidden absolute right-3 w-7 h-7 rounded-full bg-slate-100 text-zinc-500 hover:bg-slate-200 flex items-center justify-center transition-colors" title="ล้างคำค้นหา">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
                     <div>
                         <h3 class="text-xs font-bold text-indigo-600 mb-2"><i class="fa-solid fa-clipboard-list mr-1"></i> 2. สรุปขนาดยาทันที</h3>
                         <div id="summary-output" class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -2635,6 +2649,7 @@
                             <tbody id="oral-drug-table-body" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
+                    <div id="oral-no-results" class="hidden text-center py-4 text-xs text-zinc-400">ไม่พบรายการยาน้ำที่ตรงกับคำค้นหา</div>
                 </div>
 
                 <!-- IV Drugs Section (Card Grid or Table View) -->
@@ -2667,6 +2682,7 @@
                             <tbody id="iv-drug-table-body" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
+                    <div id="iv-no-results" class="hidden text-center py-4 text-xs text-zinc-400">ไม่พบรายการยาฉีดที่ตรงกับคำค้นหา</div>
                 </div>
 
                 <!-- Maintenance Fluid -->
@@ -3600,11 +3616,50 @@
                 }
             }
 
+            function filterKsmedDrugs(query) {
+                const q = (query || '').trim().toLowerCase();
+                const clearBtn = document.getElementById('ksmed-clear-search-btn');
+                if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+
+                let oralMatches = 0;
+                oralDrugs.forEach((drug, index) => {
+                    const match = !q ||
+                        drug.name.toLowerCase().includes(q) ||
+                        drug.indication.toLowerCase().includes(q) ||
+                        drug.contraindication.toLowerCase().includes(q);
+                    if (match) oralMatches++;
+                    const card = document.getElementById(`oral-card-${index}`);
+                    const row = document.getElementById(`oral-row-${index}`);
+                    if (card) card.classList.toggle('hidden', !match);
+                    if (row) row.classList.toggle('hidden', !match);
+                });
+                const oralNoRes = document.getElementById('oral-no-results');
+                if (oralNoRes) oralNoRes.classList.toggle('hidden', oralMatches > 0);
+
+                let ivMatches = 0;
+                ivDrugs.forEach((drug, index) => {
+                    const match = !q ||
+                        drug.name.toLowerCase().includes(q) ||
+                        drug.indication.toLowerCase().includes(q) ||
+                        drug.contraindication.toLowerCase().includes(q);
+                    if (match) ivMatches++;
+                    const card = document.getElementById(`iv-card-${index}`);
+                    const row = document.getElementById(`iv-row-${index}`);
+                    if (card) card.classList.toggle('hidden', !match);
+                    if (row) row.classList.toggle('hidden', !match);
+                });
+                const ivNoRes = document.getElementById('iv-no-results');
+                if (ivNoRes) ivNoRes.classList.toggle('hidden', ivMatches > 0);
+            }
+
             function clearAllData() {
                 selectedOralSet.clear();
                 selectedIvSet.clear();
+                const ksmedSearch = document.getElementById('ksmed-drug-search-input');
+                if (ksmedSearch) ksmedSearch.value = '';
                 populateOralDrugViews();
                 populateIvDrugViews();
+                filterKsmedDrugs('');
                 updateSelectionBadges();
 
                 masterWeightUpdate('');
@@ -3625,6 +3680,16 @@
 
             document.getElementById('ksmed-view-card-btn')?.addEventListener('click', () => setKsmedViewMode('card'));
             document.getElementById('ksmed-view-table-btn')?.addEventListener('click', () => setKsmedViewMode('table'));
+
+            document.getElementById('ksmed-drug-search-input')?.addEventListener('input', (e) => filterKsmedDrugs(e.target.value));
+            document.getElementById('ksmed-clear-search-btn')?.addEventListener('click', () => {
+                const input = document.getElementById('ksmed-drug-search-input');
+                if (input) {
+                    input.value = '';
+                    filterKsmedDrugs('');
+                    input.focus();
+                }
+            });
 
             document.getElementById('main-weight-input')?.addEventListener('input', (e) => masterWeightUpdate(e.target.value));
             document.getElementById('fluid-weight')?.addEventListener('input', (e) => masterWeightUpdate(e.target.value));
